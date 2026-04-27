@@ -1,0 +1,12 @@
+{"city":"Beijing","population":2189,"gdp":41610,"area":16410,"province":"Beijing","districts":16}
+{"city":"Shanghai","population":2487,"gdp":44653,"area":6341,"province":"Shanghai","districts":16}
+{"city":"Guangzhou","population":1881,"gdp":28839,"area":7434,"province":"Guangdong","districts":11}
+{"city":"Shenzhen","population":1768,"gdp":32346,"area":1997,"province":"Guangdong","districts":9}
+{"city":"Chengdu","population":2119,"gdp":20818,"area":14335,"province":"Sichuan","districts":12}
+{"city":"Hangzhou","population":1237,"gdp":18753,"area":16850,"province":"Zhejiang","districts":10}
+{"city":"Wuhan","population":1365,"gdp":18866,"area":8569,"province":"Hubei","districts":13}
+{"city":"Nanjing","population":942,"gdp":16908,"area":6587,"province":"Jiangsu","districts":11}
+{"city":"Tianjin","population":1387,"gdp":16311,"area":11966,"province":"Tianjin","districts":16}
+{"city":"Chongqing","population":3212,"gdp":29129,"area":82402,"province":"Chongqing","districts":26}
+{"city":"Suzhou","population":1275,"gdp":23958,"area":8657,"province":"Jiangsu","districts":5}
+{"city":"Qingdao","population":1035,"gdp":14920,"area":11293,"province":"Shandong","districts":7}

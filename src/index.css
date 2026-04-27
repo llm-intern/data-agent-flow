@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Dify workflow theme tokens - extracted from light.css */
+:root {
+  /* Workflow block */
+  --color-workflow-block-bg: #fcfcfd;
+  --color-workflow-block-border: #ffffff;
+  --color-workflow-link-line-handle: #296dff;
+
+  /* Components - option card */
+  --color-components-option-card-option-selected-border: #296dff;
+
+  /* Components - input */
+  --color-components-input-bg-normal: rgba(200, 206, 218, 0.25);
+  --color-components-input-border: #d0d5dc;
+  --color-components-input-border-active: #d0d5dc;
+
+  /* Text */
+  --color-text-primary: #101828;
+  --color-text-secondary: #354052;
+  --color-text-tertiary: #676f83;
+  --color-text-accent: #155aef;
+
+  /* State */
+  --color-state-accent-solid: #296dff;
+  --color-state-base-hover: rgba(200, 206, 218, 0.2);
+
+  /* Background */
+  --color-background-body: #f2f4f7;
+  --color-background-default-body: #ffffff;
+  --color-background-section-damp: #f9fafb;
+
+  /* Divider */
+  --color-divider-regular: rgba(16, 24, 40, 0.08);
+
+  /* Shadows */
+  --shadow-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
+
+/* Tailwind v4 theme extension */
+@theme {
+  --color-workflow-block-bg: var(--color-workflow-block-bg);
+  --color-workflow-block-border: var(--color-workflow-block-border);
+  --color-workflow-link-line-handle: var(--color-workflow-link-line-handle);
+  --color-components-option-card-option-selected-border: var(--color-components-option-card-option-selected-border);
+  --color-components-input-bg-normal: var(--color-components-input-bg-normal);
+  --color-components-input-border: var(--color-components-input-border);
+  --color-components-input-border-active: var(--color-components-input-border-active);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-text-accent: var(--color-text-accent);
+  --color-state-accent-solid: var(--color-state-accent-solid);
+  --color-state-base-hover: var(--color-state-base-hover);
+  --color-background-body: var(--color-background-body);
+  --color-background-default-body: var(--color-background-default-body);
+  --color-background-section-damp: var(--color-background-section-damp);
+  --color-divider-regular: var(--color-divider-regular);
+  --shadow-xs: var(--shadow-xs);
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

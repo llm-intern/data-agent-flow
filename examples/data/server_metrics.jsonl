@@ -1,0 +1,10 @@
+{"server":"srv-01","cpu":45,"memory":62,"disk":70,"requests":1200,"errors":5,"latency_ms":120,"status":"healthy"}
+{"server":"srv-01","cpu":78,"memory":80,"disk":71,"requests":3500,"errors":12,"latency_ms":250,"status":"warning"}
+{"server":"srv-01","cpu":92,"memory":95,"disk":72,"requests":5000,"errors":45,"latency_ms":890,"status":"critical"}
+{"server":"srv-02","cpu":30,"memory":45,"disk":55,"requests":800,"errors":2,"latency_ms":80,"status":"healthy"}
+{"server":"srv-02","cpu":55,"memory":60,"disk":56,"requests":1800,"errors":8,"latency_ms":150,"status":"healthy"}
+{"server":"srv-03","cpu":85,"memory":88,"disk":90,"requests":4200,"errors":30,"latency_ms":450,"status":"warning"}
+{"server":"srv-03","cpu":40,"memory":50,"disk":91,"requests":900,"errors":3,"latency_ms":95,"status":"healthy"}
+{"server":"srv-04","cpu":15,"memory":30,"disk":40,"requests":500,"errors":1,"latency_ms":50,"status":"healthy"}
+{"server":"srv-04","cpu":25,"memory":35,"disk":41,"requests":700,"errors":2,"latency_ms":65,"status":"healthy"}
+{"server":"srv-04","cpu":95,"memory":97,"disk":42,"requests":6000,"errors":80,"latency_ms":1200,"status":"critical"}

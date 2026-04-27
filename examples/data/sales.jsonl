@@ -1,0 +1,12 @@
+{"product":"Laptop","category":"Electronics","price":5999,"sales":1200,"rating":4.5,"region":"North"}
+{"product":"Phone","category":"Electronics","price":3999,"sales":3500,"rating":4.7,"region":"East"}
+{"product":"Headphones","category":"Electronics","price":299,"sales":8000,"rating":4.3,"region":"South"}
+{"product":"T-shirt","category":"Clothing","price":99,"sales":15000,"rating":4.1,"region":"North"}
+{"product":"Jeans","category":"Clothing","price":299,"sales":6000,"rating":4.0,"region":"East"}
+{"product":"Jacket","category":"Clothing","price":599,"sales":3000,"rating":4.4,"region":"South"}
+{"product":"Coffee Maker","category":"Home","price":899,"sales":2000,"rating":4.6,"region":"North"}
+{"product":"Blender","category":"Home","price":399,"sales":4500,"rating":4.2,"region":"East"}
+{"product":"Desk Lamp","category":"Home","price":149,"sales":7000,"rating":4.5,"region":"West"}
+{"product":"Book","category":"Education","price":49,"sales":20000,"rating":4.8,"region":"North"}
+{"product":"Tablet","category":"Electronics","price":2499,"sales":2800,"rating":4.4,"region":"West"}
+{"product":"Sneakers","category":"Clothing","price":499,"sales":5000,"rating":4.3,"region":"South"}

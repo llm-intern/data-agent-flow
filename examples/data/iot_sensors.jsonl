@@ -1,0 +1,12 @@
+{"sensor":"S01","temperature":22.5,"humidity":45,"pressure":1013,"timestamp":"2024-01-01T08:00:00","location":"Factory-A"}
+{"sensor":"S01","temperature":23.1,"humidity":44,"pressure":1012,"timestamp":"2024-01-01T09:00:00","location":"Factory-A"}
+{"sensor":"S02","temperature":25.0,"humidity":50,"pressure":1015,"timestamp":"2024-01-01T08:00:00","location":"Factory-A"}
+{"sensor":"S02","temperature":26.2,"humidity":48,"pressure":1014,"timestamp":"2024-01-01T09:00:00","location":"Factory-A"}
+{"sensor":"S03","temperature":18.5,"humidity":55,"pressure":1010,"timestamp":"2024-01-01T08:00:00","location":"Factory-B"}
+{"sensor":"S03","temperature":19.0,"humidity":53,"pressure":1011,"timestamp":"2024-01-01T09:00:00","location":"Factory-B"}
+{"sensor":"S04","temperature":30.0,"humidity":35,"pressure":1008,"timestamp":"2024-01-01T08:00:00","location":"Factory-B"}
+{"sensor":"S04","temperature":31.5,"humidity":33,"pressure":1007,"timestamp":"2024-01-01T09:00:00","location":"Factory-B"}
+{"sensor":"S01","temperature":22.8,"humidity":46,"pressure":1013,"timestamp":"2024-01-01T10:00:00","location":"Factory-A"}
+{"sensor":"S02","temperature":25.5,"humidity":49,"pressure":1014,"timestamp":"2024-01-01T10:00:00","location":"Factory-A"}
+{"sensor":"S03","temperature":18.8,"humidity":54,"pressure":1010,"timestamp":"2024-01-01T10:00:00","location":"Factory-B"}
+{"sensor":"S04","temperature":32.0,"humidity":32,"pressure":1006,"timestamp":"2024-01-01T10:00:00","location":"Factory-B"}

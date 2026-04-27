@@ -1,0 +1,10 @@
+{"id":1,"name":"Python","category":"Language","stars":65000,"forks":15000,"language":"Python","created":"2012-01-01"}
+{"id":2,"name":"React","category":"Framework","stars":220000,"forks":45000,"language":"JavaScript","created":"2013-05-29"}
+{"id":3,"name":"TensorFlow","category":"Library","stars":185000,"forks":74000,"language":"C++","created":"2015-11-09"}
+{"id":4,"name":"VS Code","category":"Editor","stars":160000,"forks":28000,"language":"TypeScript","created":"2015-04-29"}
+{"id":5,"name":"Rust","category":"Language","stars":95000,"forks":12000,"language":"Rust","created":"2010-06-16"}
+{"id":6,"name":"Next.js","category":"Framework","stars":120000,"forks":25000,"language":"JavaScript","created":"2016-10-25"}
+{"id":7,"name":"Pandas","category":"Library","stars":42000,"forks":17000,"language":"Python","created":"2010-08-24"}
+{"id":8,"name":"Vue","category":"Framework","stars":207000,"forks":34000,"language":"JavaScript","created":"2013-07-29"}
+{"id":9,"name":"Go","category":"Language","stars":122000,"forks":17000,"language":"Go","created":"2012-03-20"}
+{"id":10,"name":"PyTorch","category":"Library","stars":80000,"forks":21000,"language":"Python","created":"2016-08-13"}

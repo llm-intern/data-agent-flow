@@ -1,0 +1,12 @@
+{"stock":"AAPL","date":"2024-01-02","open":185.0,"high":186.5,"low":184.0,"close":185.6,"volume":54000000}
+{"stock":"AAPL","date":"2024-01-03","open":186.0,"high":187.2,"low":185.0,"close":186.8,"volume":48000000}
+{"stock":"AAPL","date":"2024-01-04","open":186.5,"high":187.0,"low":184.5,"close":185.3,"volume":52000000}
+{"stock":"GOOG","date":"2024-01-02","open":139.0,"high":140.5,"low":138.5,"close":140.0,"volume":22000000}
+{"stock":"GOOG","date":"2024-01-03","open":140.5,"high":142.0,"low":139.5,"close":141.5,"volume":25000000}
+{"stock":"GOOG","date":"2024-01-04","open":141.0,"high":142.5,"low":140.0,"close":141.2,"volume":21000000}
+{"stock":"MSFT","date":"2024-01-02","open":375.0,"high":377.0,"low":374.0,"close":376.5,"volume":18000000}
+{"stock":"MSFT","date":"2024-01-03","open":377.0,"high":378.5,"low":375.5,"close":377.8,"volume":19000000}
+{"stock":"MSFT","date":"2024-01-04","open":377.5,"high":379.0,"low":376.0,"close":378.2,"volume":17000000}
+{"stock":"TSLA","date":"2024-01-02","open":250.0,"high":255.0,"low":248.0,"close":253.5,"volume":95000000}
+{"stock":"TSLA","date":"2024-01-03","open":254.0,"high":258.0,"low":251.0,"close":256.8,"volume":88000000}
+{"stock":"TSLA","date":"2024-01-04","open":257.0,"high":260.0,"low":254.0,"close":255.2,"volume":92000000}
