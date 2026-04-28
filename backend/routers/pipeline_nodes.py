@@ -6,7 +6,7 @@ import json
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -37,8 +37,8 @@ class PipelineNodeInfo(BaseModel):
     description: str
     nodeCount: int
     edgeCount: int
-    createdAt: float | None = None
-    updatedAt: float | None = None
+    createdAt: Optional[float] = None
+    updatedAt: Optional[float] = None
 
 
 @router.post("/pipeline-nodes/create")

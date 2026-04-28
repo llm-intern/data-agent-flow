@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[project]
+name = "data-agent-flow"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "pandas>=2.2.0",
+    "numpy>=2.2.0",
+    "pyarrow>=18.0.0",
+    "openpyxl>=3.1.0",
+    "httpx>=0.28.0",
+]
