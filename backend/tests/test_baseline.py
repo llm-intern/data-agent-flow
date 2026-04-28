@@ -156,3 +156,31 @@ class TestValidateConnectionAPI:
         assert resp.status_code == 200
         data = resp.json()
         assert data.get("valid") is True
+
+
+class TestNodeRegistryAPI:
+    def test_list_nodes(self, client):
+        resp = client.get("/api/nodes")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "nodes" in data
+        assert len(data["nodes"]) > 0
+
+    def test_get_specific_node(self, client):
+        resp = client.get("/api/nodes/data-reader")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["type"] == "data-reader"
+        assert "inputs" in data
+        assert "outputs" in data
+        assert "params" in data
+
+    def test_get_nonexistent_node_404(self, client):
+        resp = client.get("/api/nodes/nonexistent-type")
+        assert resp.status_code == 404
+
+    def test_list_by_category(self, client):
+        resp = client.get("/api/nodes/categories")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "categories" in data
