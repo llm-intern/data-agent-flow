@@ -7,6 +7,8 @@ input and produce ECharts-compatible configs or rendered output.
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -572,7 +574,33 @@ def execute_st_video(params: dict, inputs: list[dict]) -> dict:
 def execute_st_download_button(params: dict, inputs: list[dict]) -> dict:
     inp = _first_input(inputs)
     data = inp.get("output", inp) if inp else ""
-    return {"output": data, "widget": {"type": "download_button", "label": params.get("label", "Download"), "fileName": params.get("fileName", "data.csv"), "mimeType": params.get("mimeType", "text/csv")}}
+    file_name = params.get("fileName", "data.csv")
+    mime_type = params.get("mimeType", "text/csv")
+
+    source_path = ""
+    if isinstance(data, str):
+        match = re.match(r"^Saved to\s+(.+)$", data.strip())
+        source_path = match.group(1) if match else data.strip()
+
+    if source_path:
+        path = Path(source_path)
+        if path.exists() and path.is_file():
+            if not file_name or file_name == "data.csv":
+                file_name = path.name
+            try:
+                data = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                data = path.read_text(encoding="utf-8", errors="replace")
+
+    return {
+        "output": data,
+        "widget": {
+            "type": "download_button",
+            "label": params.get("label", "Download"),
+            "fileName": file_name,
+            "mimeType": mime_type,
+        },
+    }
 
 
 @register_node("streamlit-columns",

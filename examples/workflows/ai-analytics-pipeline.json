@@ -10,7 +10,7 @@
         "y": 50
       },
       "data": {
-        "title": "Load Employee Data",
+        "title": "加载员工数据",
         "type": "pandas-read-csv",
         "_status": "idle",
         "paramValues": {
@@ -27,7 +27,7 @@
         "y": 200
       },
       "data": {
-        "title": "Load Sales Data",
+        "title": "加载销售数据",
         "type": "pandas-read-json",
         "_status": "idle",
         "paramValues": {
@@ -44,7 +44,7 @@
         "y": 120
       },
       "data": {
-        "title": "Deduplicate",
+        "title": "去重",
         "type": "pandas-drop-duplicates",
         "_status": "idle",
         "paramValues": {},
@@ -59,7 +59,7 @@
         "y": 120
       },
       "data": {
-        "title": "Fill Nulls",
+        "title": "填充空值",
         "type": "pandas-fillna",
         "_status": "idle",
         "paramValues": {
@@ -76,7 +76,7 @@
         "y": 120
       },
       "data": {
-        "title": "Cast Types",
+        "title": "类型转换",
         "type": "pandas-astype",
         "_status": "idle",
         "paramValues": {
@@ -94,7 +94,7 @@
         "y": 50
       },
       "data": {
-        "title": "Calc Tenure",
+        "title": "计算工龄",
         "type": "pandas-assign",
         "_status": "idle",
         "paramValues": {
@@ -112,7 +112,7 @@
         "y": 200
       },
       "data": {
-        "title": "Calc Profit",
+        "title": "计算利润",
         "type": "pandas-assign",
         "_status": "idle",
         "paramValues": {
@@ -130,7 +130,7 @@
         "y": 50
       },
       "data": {
-        "title": "Select Emp Fields",
+        "title": "选择员工字段",
         "type": "pandas-select-columns",
         "_status": "idle",
         "paramValues": {
@@ -147,7 +147,7 @@
         "y": 200
       },
       "data": {
-        "title": "Select Sales Fields",
+        "title": "选择销售字段",
         "type": "pandas-select-columns",
         "_status": "idle",
         "paramValues": {
@@ -164,7 +164,7 @@
         "y": 50
       },
       "data": {
-        "title": "Dept Salary Stats",
+        "title": "部门薪资统计",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -182,7 +182,7 @@
         "y": 200
       },
       "data": {
-        "title": "Region Revenue",
+        "title": "区域收入",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -200,7 +200,7 @@
         "y": 350
       },
       "data": {
-        "title": "High Performers",
+        "title": "高绩效员工",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -219,7 +219,7 @@
         "y": 480
       },
       "data": {
-        "title": "Low Performers",
+        "title": "低绩效员工",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -238,7 +238,7 @@
         "y": 610
       },
       "data": {
-        "title": "Dept x Level Pivot",
+        "title": "部门×级别透视",
         "type": "pandas-pivot-table",
         "_status": "idle",
         "paramValues": {
@@ -258,7 +258,7 @@
         "y": 740
       },
       "data": {
-        "title": "Full Statistics",
+        "title": "完整统计",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -273,7 +273,7 @@
         "y": 50
       },
       "data": {
-        "title": "Summarize Dept Stats",
+        "title": "汇总部门统计",
         "type": "openai-summarize-text",
         "_status": "idle",
         "paramValues": {
@@ -290,7 +290,7 @@
         "y": 200
       },
       "data": {
-        "title": "Classify Regions",
+        "title": "分类区域",
         "type": "openai-classify-text",
         "_status": "idle",
         "paramValues": {
@@ -308,7 +308,7 @@
         "y": 350
       },
       "data": {
-        "title": "Extract Performer Info",
+        "title": "提取绩效信息",
         "type": "openai-extract-fields",
         "_status": "idle",
         "paramValues": {
@@ -326,7 +326,7 @@
         "y": 480
       },
       "data": {
-        "title": "Rewrite Performance Notes",
+        "title": "改写绩效备注",
         "type": "openai-rewrite-text",
         "_status": "idle",
         "paramValues": {
@@ -344,7 +344,7 @@
         "y": 610
       },
       "data": {
-        "title": "Generate Embeddings",
+        "title": "生成向量嵌入",
         "type": "openai-embedding",
         "_status": "idle",
         "paramValues": {
@@ -361,7 +361,7 @@
         "y": 740
       },
       "data": {
-        "title": "Translate Summary",
+        "title": "翻译摘要",
         "type": "openai-translate-text",
         "_status": "idle",
         "paramValues": {
@@ -379,7 +379,7 @@
         "y": 870
       },
       "data": {
-        "title": "Structured Analysis",
+        "title": "结构化分析",
         "type": "openai-structured-output",
         "_status": "idle",
         "paramValues": {
@@ -397,7 +397,7 @@
         "y": 1000
       },
       "data": {
-        "title": "Custom Prompt",
+        "title": "自定义提示词",
         "type": "openai-prompt-template",
         "_status": "idle",
         "paramValues": {
@@ -415,7 +415,7 @@
         "y": 50
       },
       "data": {
-        "title": "AI Summary",
+        "title": "AI摘要",
         "type": "streamlit-markdown",
         "_status": "idle",
         "paramValues": {
@@ -432,7 +432,7 @@
         "y": 200
       },
       "data": {
-        "title": "Classification Results",
+        "title": "分类结果",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -447,7 +447,7 @@
         "y": 350
       },
       "data": {
-        "title": "Extracted Fields",
+        "title": "提取字段",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -462,7 +462,7 @@
         "y": 480
       },
       "data": {
-        "title": "Rewritten Notes",
+        "title": "改写备注",
         "type": "streamlit-write",
         "_status": "idle",
         "paramValues": {},
@@ -477,7 +477,7 @@
         "y": 610
       },
       "data": {
-        "title": "Embedding Preview",
+        "title": "嵌入预览",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -492,7 +492,7 @@
         "y": 740
       },
       "data": {
-        "title": "Chinese Summary",
+        "title": "中文摘要",
         "type": "streamlit-markdown",
         "_status": "idle",
         "paramValues": {
@@ -509,7 +509,7 @@
         "y": 870
       },
       "data": {
-        "title": "Structured Output",
+        "title": "结构化输出",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -524,7 +524,7 @@
         "y": 1000
       },
       "data": {
-        "title": "Custom Analysis",
+        "title": "自定义分析",
         "type": "streamlit-write",
         "_status": "idle",
         "paramValues": {},
@@ -539,7 +539,7 @@
         "y": 50
       },
       "data": {
-        "title": "Dept Salary Chart",
+        "title": "部门薪资图表",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -557,7 +557,7 @@
         "y": 200
       },
       "data": {
-        "title": "Region Revenue Chart",
+        "title": "区域收入图表",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -575,7 +575,7 @@
         "y": 350
       },
       "data": {
-        "title": "Salary vs Rating",
+        "title": "薪资vs评分",
         "type": "streamlit-scatter-chart",
         "_status": "idle",
         "paramValues": {
@@ -593,7 +593,7 @@
         "y": 480
       },
       "data": {
-        "title": "Avg Salary",
+        "title": "平均薪资",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -611,7 +611,7 @@
         "y": 610
       },
       "data": {
-        "title": "Total Revenue",
+        "title": "总收入",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -629,7 +629,7 @@
         "y": 740
       },
       "data": {
-        "title": "Export Analysis",
+        "title": "导出分析",
         "type": "pandas-to-csv",
         "_status": "idle",
         "paramValues": {
@@ -646,7 +646,7 @@
         "y": 50
       },
       "data": {
-        "title": "Download Report",
+        "title": "下载报告",
         "type": "streamlit-download-button",
         "_status": "idle",
         "paramValues": {
@@ -664,7 +664,7 @@
         "y": 870
       },
       "data": {
-        "title": "Revenue Trend",
+        "title": "收入趋势",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -682,7 +682,7 @@
         "y": 1000
       },
       "data": {
-        "title": "Profit Trend",
+        "title": "利润趋势",
         "type": "streamlit-area-chart",
         "_status": "idle",
         "paramValues": {

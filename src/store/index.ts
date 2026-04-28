@@ -9,7 +9,7 @@ import {
 } from 'reactflow'
 import { produce } from 'immer'
 import type { Edge, Node, WorkflowDataUpdater, NodeIOSchema, PortSchema, SubFlowBreadcrumb } from '../types'
-import { NodeStatus } from '../types'
+import { BlockEnum, NodeStatus } from '../types'
 import { CUSTOM_EDGE } from '../constants'
 
 const API_BASE = 'http://localhost:8000/api'
@@ -21,6 +21,7 @@ type FlowState = {
   edges: Edge[]
   viewport: Viewport
   selectedNodeId: string | null
+  errorMessage: string | null
   controlMode: 'pointer' | 'hand'
   isRunning: boolean
 
@@ -58,6 +59,8 @@ type FlowState = {
 
   // Selection
   setSelectedNodeId: (id: string | null) => void
+  setSelectedNodeIds: (ids: string[]) => void
+  clearError: () => void
 
   // Viewport
   setViewport: (viewport: Viewport) => void
@@ -120,6 +123,7 @@ const useFlowStore = create<FlowState>((set, get) => ({
   edges: [],
   viewport: { x: 0, y: 0, zoom: 1 },
   selectedNodeId: null,
+  errorMessage: null,
   controlMode: 'pointer',
   isRunning: false,
   currentProjectName: null,
@@ -155,7 +159,20 @@ const useFlowStore = create<FlowState>((set, get) => ({
     }))
   },
   onNodesChange: (changes) => {
-    set({ nodes: applyNodeChanges(changes, get().nodes) })
+    const nextNodes = applyNodeChanges(changes, get().nodes)
+    const selectChanges = changes.filter((c: any) => c.type === 'select')
+
+    if (selectChanges.length > 0) {
+      const selectedById = new Map(selectChanges.map((c: any) => [c.id, c.selected]))
+      for (const node of nextNodes) {
+        if (selectedById.has(node.id)) {
+          ;(node as any).selected = Boolean(selectedById.get(node.id))
+          node.data.selected = Boolean(selectedById.get(node.id))
+        }
+      }
+    }
+
+    set({ nodes: nextNodes })
     const hasPositionChange = changes.some(c => c.type === 'position' && (c as any).position)
     if (hasPositionChange)
       set({ isModified: true })
@@ -250,7 +267,30 @@ const useFlowStore = create<FlowState>((set, get) => ({
 
   // Selection
   setSelectedNodeId: (id) => {
-    set({ selectedNodeId: id })
+    set(produce((draft) => {
+      draft.selectedNodeId = id
+      for (const node of draft.nodes) {
+        const selected = node.id === id
+        ;(node as any).selected = selected
+        node.data.selected = selected
+      }
+    }))
+  },
+
+  setSelectedNodeIds: (ids) => {
+    const selectedIds = new Set(ids)
+    set(produce((draft) => {
+      for (const node of draft.nodes) {
+        const selected = selectedIds.has(node.id)
+        ;(node as any).selected = selected
+        node.data.selected = selected
+      }
+      draft.selectedNodeId = ids.length === 1 ? ids[0] : null
+    }))
+  },
+
+  clearError: () => {
+    set({ errorMessage: null })
   },
 
   // Viewport
@@ -276,7 +316,7 @@ const useFlowStore = create<FlowState>((set, get) => ({
   // Execution
   runWorkflow: async () => {
     const { nodes, edges } = get()
-    set({ isRunning: true })
+    set({ isRunning: true, errorMessage: null })
     set(produce((draft) => {
       for (const n of draft.nodes)
         n.data._status = NodeStatus.Idle
@@ -291,6 +331,13 @@ const useFlowStore = create<FlowState>((set, get) => ({
       const data = await resp.json()
       if (data.error) {
         console.error('Workflow error:', data.error)
+        set({ errorMessage: data.error })
+        set(produce((draft) => {
+          for (const n of draft.nodes) {
+            n.data._status = NodeStatus.Failed
+            n.data._result = { error: data.error }
+          }
+        }))
         return
       }
       set(produce((draft) => {
@@ -305,9 +352,13 @@ const useFlowStore = create<FlowState>((set, get) => ({
     }
     catch (err) {
       console.error('Execution failed:', err)
+      const message = err instanceof Error ? err.message : String(err)
+      set({ errorMessage: `执行失败：${message}` })
       set(produce((draft) => {
-        for (const n of draft.nodes)
+        for (const n of draft.nodes) {
           n.data._status = NodeStatus.Failed
+          n.data._result = { error: message }
+        }
       }))
     }
     finally {
@@ -346,6 +397,8 @@ const useFlowStore = create<FlowState>((set, get) => ({
         }),
       })
       const result = await resp.json()
+      if (result.error)
+        set({ errorMessage: result.error })
       set(produce((draft) => {
         const n = draft.nodes.find(n => n.id === nodeId)
         if (n) {
@@ -355,10 +408,13 @@ const useFlowStore = create<FlowState>((set, get) => ({
       }))
     }
     catch {
+      set({ errorMessage: '节点执行失败：无法连接后端或请求异常' })
       set(produce((draft) => {
         const n = draft.nodes.find(n => n.id === nodeId)
-        if (n)
+        if (n) {
           n.data._status = NodeStatus.Failed
+          n.data._result = { error: '无法连接后端或请求异常' }
+        }
       }))
     }
   },
@@ -568,6 +624,7 @@ const useFlowStore = create<FlowState>((set, get) => ({
     const subNodes = selectedNodes.map(n => ({
       ...n,
       position: { x: n.position.x - minX + 60, y: n.position.y - minY + 60 },
+      data: { ...n.data, selected: false },
     }))
     const subEdges = internalEdges.map(e => ({ ...e }))
 
@@ -578,12 +635,13 @@ const useFlowStore = create<FlowState>((set, get) => ({
       type: 'custom',
       position: { x: minX, y: minY },
       data: {
-        type: 'sub-flow',
+        type: BlockEnum.SubFlow,
         title: title || '子图',
         desc: '',
         paramValues: {},
         subNodes,
         subEdges,
+        selected: true,
         _connectedSourceHandleIds: [],
         _connectedTargetHandleIds: [],
       },
@@ -631,7 +689,7 @@ const useFlowStore = create<FlowState>((set, get) => ({
   dissolveSubFlow: (subFlowNodeId) => {
     const { nodes, edges } = get()
     const subFlowNode = nodes.find(n => n.id === subFlowNodeId)
-    if (!subFlowNode || (subFlowNode.data as any).type !== 'sub-flow') return
+    if (!subFlowNode || (subFlowNode.data as any).type !== BlockEnum.SubFlow) return
 
     const d = subFlowNode.data as any
     const innerNodes: Node[] = (d.subNodes || []).map((n: any) => ({

@@ -195,6 +195,9 @@ export type CommonNodeType<T = {}> = {
   height?: number
   _status?: NodeStatus
   _result?: any
+  paramValues?: Record<string, any>
+  subNodes?: Node[]
+  subEdges?: Edge[]
 } & T
 
 export type Node = {

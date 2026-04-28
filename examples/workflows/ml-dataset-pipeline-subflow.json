@@ -5,9 +5,12 @@
     {
       "id": "n1",
       "type": "custom",
-      "position": { "x": 50, "y": 120 },
+      "position": {
+        "x": 50,
+        "y": 120
+      },
       "data": {
-        "title": "Polars Ingest Pipeline",
+        "title": "Polars数据摄取管道",
         "type": "sub-flow",
         "_status": "idle",
         "paramValues": {},
@@ -16,12 +19,17 @@
           {
             "id": "sn1-1",
             "type": "custom",
-            "position": { "x": 60, "y": 60 },
+            "position": {
+              "x": 60,
+              "y": 60
+            },
             "data": {
-              "title": "Scan Training CSV",
+              "title": "扫描训练CSV",
               "type": "polars-scan-csv",
               "_status": "idle",
-              "paramValues": { "filepath": "examples/data/train.csv" },
+              "paramValues": {
+                "filepath": "examples/data/train.csv"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -29,12 +37,17 @@
           {
             "id": "sn1-2",
             "type": "custom",
-            "position": { "x": 60, "y": 200 },
+            "position": {
+              "x": 60,
+              "y": 200
+            },
             "data": {
-              "title": "Scan Validation CSV",
+              "title": "扫描验证CSV",
               "type": "polars-scan-csv",
               "_status": "idle",
-              "paramValues": { "filepath": "examples/data/val.csv" },
+              "paramValues": {
+                "filepath": "examples/data/val.csv"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -42,12 +55,17 @@
           {
             "id": "sn1-3",
             "type": "custom",
-            "position": { "x": 60, "y": 340 },
+            "position": {
+              "x": 60,
+              "y": 340
+            },
             "data": {
-              "title": "Scan Test Parquet",
+              "title": "扫描测试Parquet",
               "type": "polars-scan-parquet",
               "_status": "idle",
-              "paramValues": { "filepath": "examples/data/test.parquet" },
+              "paramValues": {
+                "filepath": "examples/data/test.parquet"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -55,12 +73,17 @@
           {
             "id": "sn1-4",
             "type": "custom",
-            "position": { "x": 300, "y": 60 },
+            "position": {
+              "x": 300,
+              "y": 60
+            },
             "data": {
-              "title": "Select Features",
+              "title": "选择特征",
               "type": "polars-select-columns",
               "_status": "idle",
-              "paramValues": { "columns": "text,label,feature_a,feature_b,feature_c" },
+              "paramValues": {
+                "columns": "text,label,feature_a,feature_b,feature_c"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -68,12 +91,17 @@
           {
             "id": "sn1-5",
             "type": "custom",
-            "position": { "x": 300, "y": 200 },
+            "position": {
+              "x": 300,
+              "y": 200
+            },
             "data": {
-              "title": "Filter Valid Rows",
+              "title": "筛选有效行",
               "type": "polars-filter-rows",
               "_status": "idle",
-              "paramValues": { "condition": "label.is_not_null()" },
+              "paramValues": {
+                "condition": "label.is_not_null()"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -81,9 +109,12 @@
           {
             "id": "sn1-6",
             "type": "custom",
-            "position": { "x": 300, "y": 340 },
+            "position": {
+              "x": 300,
+              "y": 340
+            },
             "data": {
-              "title": "Drop Nulls",
+              "title": "删除空值",
               "type": "polars-drop-nulls",
               "_status": "idle",
               "paramValues": {},
@@ -94,12 +125,18 @@
           {
             "id": "sn1-7",
             "type": "custom",
-            "position": { "x": 540, "y": 60 },
+            "position": {
+              "x": 540,
+              "y": 60
+            },
             "data": {
-              "title": "Cast Numeric",
+              "title": "数值类型转换",
               "type": "polars-cast",
               "_status": "idle",
-              "paramValues": { "column": "label", "dtype": "Int64" },
+              "paramValues": {
+                "column": "label",
+                "dtype": "Int64"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -107,12 +144,17 @@
           {
             "id": "sn1-8",
             "type": "custom",
-            "position": { "x": 540, "y": 200 },
+            "position": {
+              "x": 540,
+              "y": 200
+            },
             "data": {
-              "title": "Fill Nulls",
+              "title": "填充空值",
               "type": "polars-fill-null",
               "_status": "idle",
-              "paramValues": { "value": 0 },
+              "paramValues": {
+                "value": 0
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -120,12 +162,17 @@
           {
             "id": "sn1-9",
             "type": "custom",
-            "position": { "x": 780, "y": 120 },
+            "position": {
+              "x": 780,
+              "y": 120
+            },
             "data": {
-              "title": "Concat All Splits",
+              "title": "拼接所有分片",
               "type": "polars-concat",
               "_status": "idle",
-              "paramValues": { "how": "vertical" },
+              "paramValues": {
+                "how": "vertical"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -133,9 +180,12 @@
           {
             "id": "sn1-10",
             "type": "custom",
-            "position": { "x": 1020, "y": 120 },
+            "position": {
+              "x": 1020,
+              "y": 120
+            },
             "data": {
-              "title": "Convert to Pandas",
+              "title": "转Pandas",
               "type": "polars-to-pandas",
               "_status": "idle",
               "paramValues": {},
@@ -145,24 +195,126 @@
           }
         ],
         "subEdges": [
-          { "id": "se1-1", "source": "sn1-1", "target": "sn1-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-scan-csv", "targetType": "polars-select-columns" } },
-          { "id": "se1-2", "source": "sn1-2", "target": "sn1-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-scan-csv", "targetType": "polars-filter-rows" } },
-          { "id": "se1-3", "source": "sn1-3", "target": "sn1-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-scan-parquet", "targetType": "polars-drop-nulls" } },
-          { "id": "se1-4", "source": "sn1-4", "target": "sn1-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-select-columns", "targetType": "polars-cast" } },
-          { "id": "se1-5", "source": "sn1-5", "target": "sn1-8", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-filter-rows", "targetType": "polars-fill-null" } },
-          { "id": "se1-6", "source": "sn1-7", "target": "sn1-9", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-cast", "targetType": "polars-concat" } },
-          { "id": "se1-7", "source": "sn1-8", "target": "sn1-9", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-fill-null", "targetType": "polars-concat" } },
-          { "id": "se1-8", "source": "sn1-6", "target": "sn1-9", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-drop-nulls", "targetType": "polars-concat" } },
-          { "id": "se1-9", "source": "sn1-9", "target": "sn1-10", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-concat", "targetType": "polars-to-pandas" } }
+          {
+            "id": "se1-1",
+            "source": "sn1-1",
+            "target": "sn1-4",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-scan-csv",
+              "targetType": "polars-select-columns"
+            }
+          },
+          {
+            "id": "se1-2",
+            "source": "sn1-2",
+            "target": "sn1-5",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-scan-csv",
+              "targetType": "polars-filter-rows"
+            }
+          },
+          {
+            "id": "se1-3",
+            "source": "sn1-3",
+            "target": "sn1-6",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-scan-parquet",
+              "targetType": "polars-drop-nulls"
+            }
+          },
+          {
+            "id": "se1-4",
+            "source": "sn1-4",
+            "target": "sn1-7",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-select-columns",
+              "targetType": "polars-cast"
+            }
+          },
+          {
+            "id": "se1-5",
+            "source": "sn1-5",
+            "target": "sn1-8",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-filter-rows",
+              "targetType": "polars-fill-null"
+            }
+          },
+          {
+            "id": "se1-6",
+            "source": "sn1-7",
+            "target": "sn1-9",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-cast",
+              "targetType": "polars-concat"
+            }
+          },
+          {
+            "id": "se1-7",
+            "source": "sn1-8",
+            "target": "sn1-9",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-fill-null",
+              "targetType": "polars-concat"
+            }
+          },
+          {
+            "id": "se1-8",
+            "source": "sn1-6",
+            "target": "sn1-9",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-drop-nulls",
+              "targetType": "polars-concat"
+            }
+          },
+          {
+            "id": "se1-9",
+            "source": "sn1-9",
+            "target": "sn1-10",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "polars-concat",
+              "targetType": "polars-to-pandas"
+            }
+          }
         ]
       }
     },
     {
       "id": "n2",
       "type": "custom",
-      "position": { "x": 400, "y": 120 },
+      "position": {
+        "x": 400,
+        "y": 120
+      },
       "data": {
-        "title": "Dataset Prep Pipeline",
+        "title": "数据集准备管道",
         "type": "sub-flow",
         "_status": "idle",
         "paramValues": {},
@@ -171,9 +323,12 @@
           {
             "id": "sn2-1",
             "type": "custom",
-            "position": { "x": 60, "y": 80 },
+            "position": {
+              "x": 60,
+              "y": 80
+            },
             "data": {
-              "title": "Create HF Dataset",
+              "title": "创建HF数据集",
               "type": "datasets-from-pandas",
               "_status": "idle",
               "paramValues": {},
@@ -184,12 +339,17 @@
           {
             "id": "sn2-2",
             "type": "custom",
-            "position": { "x": 280, "y": 80 },
+            "position": {
+              "x": 280,
+              "y": 80
+            },
             "data": {
-              "title": "Shuffle Dataset",
+              "title": "打乱数据集",
               "type": "datasets-shuffle",
               "_status": "idle",
-              "paramValues": { "seed": 42 },
+              "paramValues": {
+                "seed": 42
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -197,12 +357,18 @@
           {
             "id": "sn2-3",
             "type": "custom",
-            "position": { "x": 500, "y": 80 },
+            "position": {
+              "x": 500,
+              "y": 80
+            },
             "data": {
-              "title": "Train/Test Split",
+              "title": "训练/测试分割",
               "type": "datasets-train-test-split",
               "_status": "idle",
-              "paramValues": { "test_size": 0.2, "seed": 42 },
+              "paramValues": {
+                "test_size": 0.2,
+                "seed": 42
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -210,12 +376,18 @@
           {
             "id": "sn2-4",
             "type": "custom",
-            "position": { "x": 720, "y": 80 },
+            "position": {
+              "x": 720,
+              "y": 80
+            },
             "data": {
-              "title": "Rename Label Column",
+              "title": "重命名标签列",
               "type": "datasets-rename-column",
               "_status": "idle",
-              "paramValues": { "original": "label", "new_name": "labels" },
+              "paramValues": {
+                "original": "label",
+                "new_name": "labels"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -223,12 +395,18 @@
           {
             "id": "sn2-5",
             "type": "custom",
-            "position": { "x": 720, "y": 220 },
+            "position": {
+              "x": 720,
+              "y": 220
+            },
             "data": {
-              "title": "Cast Label Feature",
+              "title": "标签特征转换",
               "type": "datasets-cast-column",
               "_status": "idle",
-              "paramValues": { "column": "labels", "feature": "ClassLabel" },
+              "paramValues": {
+                "column": "labels",
+                "feature": "ClassLabel"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -236,12 +414,18 @@
           {
             "id": "sn2-6",
             "type": "custom",
-            "position": { "x": 940, "y": 80 },
+            "position": {
+              "x": 940,
+              "y": 80
+            },
             "data": {
-              "title": "Set Torch Format",
+              "title": "设置Torch格式",
               "type": "datasets-set-format",
               "_status": "idle",
-              "paramValues": { "type": "torch", "columns": "input_ids,attention_mask,labels" },
+              "paramValues": {
+                "type": "torch",
+                "columns": "input_ids,attention_mask,labels"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -249,33 +433,107 @@
           {
             "id": "sn2-7",
             "type": "custom",
-            "position": { "x": 940, "y": 220 },
+            "position": {
+              "x": 940,
+              "y": 220
+            },
             "data": {
-              "title": "Save to Disk",
+              "title": "保存到磁盘",
               "type": "datasets-save-to-disk",
               "_status": "idle",
-              "paramValues": { "path": "output/prepared_dataset" },
+              "paramValues": {
+                "path": "output/prepared_dataset"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
           }
         ],
         "subEdges": [
-          { "id": "se2-1", "source": "sn2-1", "target": "sn2-2", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-from-pandas", "targetType": "datasets-shuffle" } },
-          { "id": "se2-2", "source": "sn2-2", "target": "sn2-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-shuffle", "targetType": "datasets-train-test-split" } },
-          { "id": "se2-3", "source": "sn2-3", "target": "sn2-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-train-test-split", "targetType": "datasets-rename-column" } },
-          { "id": "se2-4", "source": "sn2-3", "target": "sn2-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-train-test-split", "targetType": "datasets-cast-column" } },
-          { "id": "se2-5", "source": "sn2-4", "target": "sn2-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-rename-column", "targetType": "datasets-set-format" } },
-          { "id": "se2-6", "source": "sn2-5", "target": "sn2-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-cast-column", "targetType": "datasets-save-to-disk" } }
+          {
+            "id": "se2-1",
+            "source": "sn2-1",
+            "target": "sn2-2",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-from-pandas",
+              "targetType": "datasets-shuffle"
+            }
+          },
+          {
+            "id": "se2-2",
+            "source": "sn2-2",
+            "target": "sn2-3",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-shuffle",
+              "targetType": "datasets-train-test-split"
+            }
+          },
+          {
+            "id": "se2-3",
+            "source": "sn2-3",
+            "target": "sn2-4",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-train-test-split",
+              "targetType": "datasets-rename-column"
+            }
+          },
+          {
+            "id": "se2-4",
+            "source": "sn2-3",
+            "target": "sn2-5",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-train-test-split",
+              "targetType": "datasets-cast-column"
+            }
+          },
+          {
+            "id": "se2-5",
+            "source": "sn2-4",
+            "target": "sn2-6",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-rename-column",
+              "targetType": "datasets-set-format"
+            }
+          },
+          {
+            "id": "se2-6",
+            "source": "sn2-5",
+            "target": "sn2-7",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-cast-column",
+              "targetType": "datasets-save-to-disk"
+            }
+          }
         ]
       }
     },
     {
       "id": "n3",
       "type": "custom",
-      "position": { "x": 750, "y": 50 },
+      "position": {
+        "x": 750,
+        "y": 50
+      },
       "data": {
-        "title": "AI Feature Pipeline",
+        "title": "AI特征管道",
         "type": "sub-flow",
         "_status": "idle",
         "paramValues": {},
@@ -284,12 +542,17 @@
           {
             "id": "sn3-1",
             "type": "custom",
-            "position": { "x": 60, "y": 60 },
+            "position": {
+              "x": 60,
+              "y": 60
+            },
             "data": {
-              "title": "Generate Embeddings",
+              "title": "生成向量嵌入",
               "type": "openai-embedding",
               "_status": "idle",
-              "paramValues": { "model": "text-embedding-3-small" },
+              "paramValues": {
+                "model": "text-embedding-3-small"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -297,12 +560,18 @@
           {
             "id": "sn3-2",
             "type": "custom",
-            "position": { "x": 60, "y": 200 },
+            "position": {
+              "x": 60,
+              "y": 200
+            },
             "data": {
-              "title": "Classify Text",
+              "title": "文本分类",
               "type": "openai-classify-text",
               "_status": "idle",
-              "paramValues": { "categories": "positive,negative,neutral", "model": "gpt-4o-mini" },
+              "paramValues": {
+                "categories": "positive,negative,neutral",
+                "model": "gpt-4o-mini"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -310,12 +579,18 @@
           {
             "id": "sn3-3",
             "type": "custom",
-            "position": { "x": 300, "y": 60 },
+            "position": {
+              "x": 300,
+              "y": 60
+            },
             "data": {
-              "title": "Extract Features",
+              "title": "提取特征",
               "type": "openai-extract-fields",
               "_status": "idle",
-              "paramValues": { "fields": "topic,entities,sentiment_score", "model": "gpt-4o-mini" },
+              "paramValues": {
+                "fields": "topic,entities,sentiment_score",
+                "model": "gpt-4o-mini"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -323,12 +598,17 @@
           {
             "id": "sn3-4",
             "type": "custom",
-            "position": { "x": 300, "y": 200 },
+            "position": {
+              "x": 300,
+              "y": 200
+            },
             "data": {
-              "title": "Batch Embed",
+              "title": "批量嵌入",
               "type": "openai-batch-embedding",
               "_status": "idle",
-              "paramValues": { "model": "text-embedding-3-small" },
+              "paramValues": {
+                "model": "text-embedding-3-small"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -336,31 +616,84 @@
           {
             "id": "sn3-5",
             "type": "custom",
-            "position": { "x": 540, "y": 130 },
+            "position": {
+              "x": 540,
+              "y": 130
+            },
             "data": {
-              "title": "Merge Features",
+              "title": "合并特征",
               "type": "pandas-assign",
               "_status": "idle",
-              "paramValues": { "column": "ai_features", "value": "extracted" },
+              "paramValues": {
+                "column": "ai_features",
+                "value": "extracted"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
           }
         ],
         "subEdges": [
-          { "id": "se3-1", "source": "sn3-1", "target": "sn3-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "openai-embedding", "targetType": "openai-extract-fields" } },
-          { "id": "se3-2", "source": "sn3-2", "target": "sn3-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "openai-classify-text", "targetType": "openai-batch-embedding" } },
-          { "id": "se3-3", "source": "sn3-3", "target": "sn3-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "openai-extract-fields", "targetType": "pandas-assign" } },
-          { "id": "se3-4", "source": "sn3-4", "target": "sn3-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "openai-batch-embedding", "targetType": "pandas-assign" } }
+          {
+            "id": "se3-1",
+            "source": "sn3-1",
+            "target": "sn3-3",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "openai-embedding",
+              "targetType": "openai-extract-fields"
+            }
+          },
+          {
+            "id": "se3-2",
+            "source": "sn3-2",
+            "target": "sn3-4",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "openai-classify-text",
+              "targetType": "openai-batch-embedding"
+            }
+          },
+          {
+            "id": "se3-3",
+            "source": "sn3-3",
+            "target": "sn3-5",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "openai-extract-fields",
+              "targetType": "pandas-assign"
+            }
+          },
+          {
+            "id": "se3-4",
+            "source": "sn3-4",
+            "target": "sn3-5",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "openai-batch-embedding",
+              "targetType": "pandas-assign"
+            }
+          }
         ]
       }
     },
     {
       "id": "n4",
       "type": "custom",
-      "position": { "x": 750, "y": 280 },
+      "position": {
+        "x": 750,
+        "y": 280
+      },
       "data": {
-        "title": "Describe Dataset",
+        "title": "描述数据集",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -370,9 +703,12 @@
     {
       "id": "n5",
       "type": "custom",
-      "position": { "x": 1100, "y": 120 },
+      "position": {
+        "x": 1100,
+        "y": 120
+      },
       "data": {
-        "title": "Export Pipeline",
+        "title": "导出管道",
         "type": "sub-flow",
         "_status": "idle",
         "paramValues": {},
@@ -381,9 +717,12 @@
           {
             "id": "sn5-1",
             "type": "custom",
-            "position": { "x": 60, "y": 80 },
+            "position": {
+              "x": 60,
+              "y": 80
+            },
             "data": {
-              "title": "To Pandas",
+              "title": "转Pandas",
               "type": "datasets-to-pandas",
               "_status": "idle",
               "paramValues": {},
@@ -394,12 +733,17 @@
           {
             "id": "sn5-2",
             "type": "custom",
-            "position": { "x": 280, "y": 80 },
+            "position": {
+              "x": 280,
+              "y": 80
+            },
             "data": {
-              "title": "Export CSV",
+              "title": "导出CSV",
               "type": "pandas-to-csv",
               "_status": "idle",
-              "paramValues": { "filepath": "output/ml_dataset.csv" },
+              "paramValues": {
+                "filepath": "output/ml_dataset.csv"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -407,12 +751,17 @@
           {
             "id": "sn5-3",
             "type": "custom",
-            "position": { "x": 280, "y": 220 },
+            "position": {
+              "x": 280,
+              "y": 220
+            },
             "data": {
-              "title": "Export Parquet",
+              "title": "导出Parquet",
               "type": "pandas-to-parquet",
               "_status": "idle",
-              "paramValues": { "filepath": "output/ml_dataset.parquet" },
+              "paramValues": {
+                "filepath": "output/ml_dataset.parquet"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
@@ -420,30 +769,72 @@
           {
             "id": "sn5-4",
             "type": "custom",
-            "position": { "x": 500, "y": 80 },
+            "position": {
+              "x": 500,
+              "y": 80
+            },
             "data": {
-              "title": "Push to Hub",
+              "title": "推送到Hub",
               "type": "datasets-push-to-hub",
               "_status": "idle",
-              "paramValues": { "repo_id": "user/ml-dataset", "private": "True" },
+              "paramValues": {
+                "repo_id": "user/ml-dataset",
+                "private": "True"
+              },
               "_connectedSourceHandleIds": [],
               "_connectedTargetHandleIds": []
             }
           }
         ],
         "subEdges": [
-          { "id": "se5-1", "source": "sn5-1", "target": "sn5-2", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-to-pandas", "targetType": "pandas-to-csv" } },
-          { "id": "se5-2", "source": "sn5-1", "target": "sn5-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "datasets-to-pandas", "targetType": "pandas-to-parquet" } },
-          { "id": "se5-3", "source": "sn5-2", "target": "sn5-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "pandas-to-csv", "targetType": "datasets-push-to-hub" } }
+          {
+            "id": "se5-1",
+            "source": "sn5-1",
+            "target": "sn5-2",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-to-pandas",
+              "targetType": "pandas-to-csv"
+            }
+          },
+          {
+            "id": "se5-2",
+            "source": "sn5-1",
+            "target": "sn5-3",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "datasets-to-pandas",
+              "targetType": "pandas-to-parquet"
+            }
+          },
+          {
+            "id": "se5-3",
+            "source": "sn5-2",
+            "target": "sn5-4",
+            "sourceHandle": "source",
+            "targetHandle": "target",
+            "type": "custom",
+            "data": {
+              "sourceType": "pandas-to-csv",
+              "targetType": "datasets-push-to-hub"
+            }
+          }
         ]
       }
     },
     {
       "id": "n6",
       "type": "custom",
-      "position": { "x": 1400, "y": 120 },
+      "position": {
+        "x": 1400,
+        "y": 120
+      },
       "data": {
-        "title": "View Result",
+        "title": "查看结果",
         "type": "json-viewer",
         "_status": "idle",
         "paramValues": {},
@@ -452,12 +843,82 @@
     }
   ],
   "edges": [
-    { "id": "e1-2", "source": "n1", "target": "n2", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
-    { "id": "e2-3", "source": "n2", "target": "n3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
-    { "id": "e2-4", "source": "n2", "target": "n4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "pandas-describe" } },
-    { "id": "e3-5", "source": "n3", "target": "n5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
-    { "id": "e4-5", "source": "n4", "target": "n5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "pandas-describe", "targetType": "sub-flow" } },
-    { "id": "e5-6", "source": "n5", "target": "n6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "json-viewer" } }
+    {
+      "id": "e1-2",
+      "source": "n1",
+      "target": "n2",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "sub-flow",
+        "targetType": "sub-flow"
+      }
+    },
+    {
+      "id": "e2-3",
+      "source": "n2",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "sub-flow",
+        "targetType": "sub-flow"
+      }
+    },
+    {
+      "id": "e2-4",
+      "source": "n2",
+      "target": "n4",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "sub-flow",
+        "targetType": "pandas-describe"
+      }
+    },
+    {
+      "id": "e3-5",
+      "source": "n3",
+      "target": "n5",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "sub-flow",
+        "targetType": "sub-flow"
+      }
+    },
+    {
+      "id": "e4-5",
+      "source": "n4",
+      "target": "n5",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "pandas-describe",
+        "targetType": "sub-flow"
+      }
+    },
+    {
+      "id": "e5-6",
+      "source": "n5",
+      "target": "n6",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom",
+      "data": {
+        "sourceType": "sub-flow",
+        "targetType": "json-viewer"
+      }
+    }
   ],
-  "viewport": { "x": 0, "y": 0, "zoom": 0.7 }
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.7
+  }
 }

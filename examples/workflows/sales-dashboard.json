@@ -10,7 +10,7 @@
         "y": 50
       },
       "data": {
-        "title": "Load Sales CSV",
+        "title": "加载销售CSV",
         "type": "pandas-read-csv",
         "_status": "idle",
         "paramValues": {
@@ -27,7 +27,7 @@
         "y": 200
       },
       "data": {
-        "title": "Load Sales JSON",
+        "title": "加载销售JSON",
         "type": "pandas-read-json",
         "_status": "idle",
         "paramValues": {
@@ -44,7 +44,7 @@
         "y": 120
       },
       "data": {
-        "title": "Combine Sales Data",
+        "title": "合并销售数据",
         "type": "pandas-concat",
         "_status": "idle",
         "paramValues": {
@@ -61,7 +61,7 @@
         "y": 120
       },
       "data": {
-        "title": "Remove Duplicates",
+        "title": "去重",
         "type": "pandas-drop-duplicates",
         "_status": "idle",
         "paramValues": {},
@@ -76,7 +76,7 @@
         "y": 120
       },
       "data": {
-        "title": "Fill Missing",
+        "title": "填充缺失值",
         "type": "pandas-fillna",
         "_status": "idle",
         "paramValues": {
@@ -93,7 +93,7 @@
         "y": 120
       },
       "data": {
-        "title": "Cast Revenue Float",
+        "title": "收入转浮点",
         "type": "pandas-astype",
         "_status": "idle",
         "paramValues": {
@@ -111,7 +111,7 @@
         "y": 50
       },
       "data": {
-        "title": "Calc Profit",
+        "title": "计算利润",
         "type": "pandas-assign",
         "_status": "idle",
         "paramValues": {
@@ -129,7 +129,7 @@
         "y": 200
       },
       "data": {
-        "title": "Calc Margin",
+        "title": "计算利润率",
         "type": "pandas-assign",
         "_status": "idle",
         "paramValues": {
@@ -147,7 +147,7 @@
         "y": 50
       },
       "data": {
-        "title": "Revenue Fields",
+        "title": "收入字段",
         "type": "pandas-select-columns",
         "_status": "idle",
         "paramValues": {
@@ -164,7 +164,7 @@
         "y": 50
       },
       "data": {
-        "title": "Revenue by Region",
+        "title": "按区域收入",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -182,7 +182,7 @@
         "y": 200
       },
       "data": {
-        "title": "Revenue by Product",
+        "title": "按产品收入",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -200,7 +200,7 @@
         "y": 350
       },
       "data": {
-        "title": "Monthly Revenue",
+        "title": "月度收入",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -218,7 +218,7 @@
         "y": 500
       },
       "data": {
-        "title": "Yearly Revenue",
+        "title": "年度收入",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -236,7 +236,7 @@
         "y": 50
       },
       "data": {
-        "title": "Top Regions",
+        "title": "收入最高区域",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -254,7 +254,7 @@
         "y": 200
       },
       "data": {
-        "title": "Top Products",
+        "title": "收入最高产品",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -272,7 +272,7 @@
         "y": 650
       },
       "data": {
-        "title": "Region x Product Pivot",
+        "title": "区域×产品透视",
         "type": "pandas-pivot-table",
         "_status": "idle",
         "paramValues": {
@@ -292,7 +292,7 @@
         "y": 800
       },
       "data": {
-        "title": "Month x Region Pivot",
+        "title": "月份×区域透视",
         "type": "pandas-pivot-table",
         "_status": "idle",
         "paramValues": {
@@ -312,7 +312,7 @@
         "y": 350
       },
       "data": {
-        "title": "Filter 2023",
+        "title": "筛选2023年",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -331,7 +331,7 @@
         "y": 500
       },
       "data": {
-        "title": "Filter 2024",
+        "title": "筛选2024年",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -350,7 +350,7 @@
         "y": 650
       },
       "data": {
-        "title": "Filter Widget",
+        "title": "筛选Widget",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -369,7 +369,7 @@
         "y": 800
       },
       "data": {
-        "title": "Filter Gadget",
+        "title": "筛选Gadget",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -388,7 +388,7 @@
         "y": 950
       },
       "data": {
-        "title": "Widget Monthly Trend",
+        "title": "Widget月度趋势",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -406,7 +406,7 @@
         "y": 1080
       },
       "data": {
-        "title": "Gadget Monthly Trend",
+        "title": "Gadget月度趋势",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -424,7 +424,7 @@
         "y": 950
       },
       "data": {
-        "title": "Sales Statistics",
+        "title": "销售统计",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -439,7 +439,7 @@
         "y": 1080
       },
       "data": {
-        "title": "Region Counts",
+        "title": "区域计数",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -456,7 +456,7 @@
         "y": 350
       },
       "data": {
-        "title": "Merge Year Data",
+        "title": "合并年度数据",
         "type": "pandas-merge",
         "_status": "idle",
         "paramValues": {
@@ -474,7 +474,7 @@
         "y": 50
       },
       "data": {
-        "title": "Revenue by Region",
+        "title": "按区域收入",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -492,7 +492,7 @@
         "y": 200
       },
       "data": {
-        "title": "Revenue by Product",
+        "title": "按产品收入",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -510,7 +510,7 @@
         "y": 350
       },
       "data": {
-        "title": "Monthly Trend",
+        "title": "月度趋势",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -528,7 +528,7 @@
         "y": 500
       },
       "data": {
-        "title": "Year Comparison",
+        "title": "年度对比",
         "type": "streamlit-area-chart",
         "_status": "idle",
         "paramValues": {
@@ -546,7 +546,7 @@
         "y": 650
       },
       "data": {
-        "title": "Total Revenue",
+        "title": "总收入",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -564,7 +564,7 @@
         "y": 780
       },
       "data": {
-        "title": "Total Profit",
+        "title": "总利润",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -582,7 +582,7 @@
         "y": 910
       },
       "data": {
-        "title": "Pivot Table View",
+        "title": "透视表视图",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -597,7 +597,7 @@
         "y": 1040
       },
       "data": {
-        "title": "Revenue vs Cost",
+        "title": "收入vs成本",
         "type": "streamlit-scatter-chart",
         "_status": "idle",
         "paramValues": {
@@ -615,7 +615,7 @@
         "y": 950
       },
       "data": {
-        "title": "Widget Trend Chart",
+        "title": "Widget趋势图",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -633,7 +633,7 @@
         "y": 1080
       },
       "data": {
-        "title": "Gadget Trend Chart",
+        "title": "Gadget趋势图",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -651,7 +651,7 @@
         "y": 50
       },
       "data": {
-        "title": "Sales Report",
+        "title": "销售报告",
         "type": "streamlit-markdown",
         "_status": "idle",
         "paramValues": {
@@ -668,7 +668,7 @@
         "y": 200
       },
       "data": {
-        "title": "Export Summary",
+        "title": "导出汇总",
         "type": "pandas-to-csv",
         "_status": "idle",
         "paramValues": {
@@ -685,7 +685,7 @@
         "y": 350
       },
       "data": {
-        "title": "Export JSON",
+        "title": "导出JSON",
         "type": "pandas-to-json",
         "_status": "idle",
         "paramValues": {
@@ -702,7 +702,7 @@
         "y": 500
       },
       "data": {
-        "title": "Display Stats",
+        "title": "显示统计",
         "type": "streamlit-write",
         "_status": "idle",
         "paramValues": {},
@@ -717,7 +717,7 @@
         "y": 650
       },
       "data": {
-        "title": "Download Report",
+        "title": "下载报告",
         "type": "streamlit-download-button",
         "_status": "idle",
         "paramValues": {
@@ -735,7 +735,7 @@
         "y": 650
       },
       "data": {
-        "title": "Melt Pivot",
+        "title": "逆透视",
         "type": "pandas-melt",
         "_status": "idle",
         "paramValues": {
@@ -753,7 +753,7 @@
         "y": 1170
       },
       "data": {
-        "title": "Region Product Stack",
+        "title": "区域产品堆叠",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {

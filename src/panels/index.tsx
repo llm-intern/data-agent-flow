@@ -526,6 +526,8 @@ registerPanel('streamlit-image', createGenericPanel([
 registerPanel('streamlit-audio', createGenericPanel([]))
 registerPanel('streamlit-video', createGenericPanel([]))
 registerPanel('streamlit-download-button', createGenericPanel([
+  { name: 'fileName', type: 'text', default: 'data.csv', options: [], description: '文件名' },
+  { name: 'mimeType', type: 'select', default: 'text/csv', options: ['text/csv', 'application/json', 'text/plain', 'application/octet-stream'], description: '文件类型' },
   { name: 'label', type: 'text', default: '下载', options: [], description: '标签' },
   { name: 'data', type: 'text', default: '', options: [], description: '数据' },
 ]))

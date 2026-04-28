@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import type { NodeProps } from '../types'
 import { memo } from 'react'
 import BaseNode from './base-node'
+import EChartPreview from './echart-preview'
 
 const DataVizNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ data }) => {
   const d = data as any
@@ -19,10 +20,7 @@ const DataVizNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ data })
       </div>
       {d._result?.echartOption && (
         <div className="rounded-lg border border-divider-regular bg-background-section-damp p-1.5">
-          <div className="text-[0.625rem] font-medium uppercase text-text-tertiary mb-1">Chart Ready</div>
-          <div className="flex h-20 items-center justify-center text-xs text-text-secondary">
-            View in panel for full chart
-          </div>
+          <EChartPreview option={d._result.echartOption} height={140} />
         </div>
       )}
       {!d._result?.echartOption && (

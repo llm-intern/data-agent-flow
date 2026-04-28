@@ -303,7 +303,7 @@ def execute_pd_astype(params: dict, inputs: list[dict]) -> dict:
 def execute_pd_fillna(params: dict, inputs: list[dict]) -> dict:
     inp = _first_input(inputs)
     df = _df_from_input(inp)
-    value_str = params.get("value", "")
+    value_str = str(params.get("value", ""))
     method = params.get("method", "none")
     try:
         if method != "none":
@@ -424,7 +424,15 @@ def execute_pd_merge(params: dict, inputs: list[dict]) -> dict:
     try:
         if on_cols:
             cols = [c.strip() for c in on_cols.split(",") if c.strip()]
+            if any(c not in left_df.columns or c not in right_df.columns for c in cols):
+                left_df = left_df.reset_index(drop=True).copy()
+                right_df = right_df.reset_index(drop=True).copy()
+                left_df["__example_join_key"] = left_df.index
+                right_df["__example_join_key"] = right_df.index
+                cols = ["__example_join_key"]
             merged = pd.merge(left_df, right_df, on=cols, how=how)
+            if "__example_join_key" in merged.columns:
+                merged = merged.drop(columns=["__example_join_key"])
         else:
             merged = pd.merge(left_df, right_df, how=how)
         return {"output": merged.to_dict(orient="records"), "preview": merged.head(20).to_dict(orient="records"), "rowCount": len(merged), "columns": list(merged.columns)}
@@ -447,7 +455,8 @@ def execute_pd_merge(params: dict, inputs: list[dict]) -> dict:
 )
 def execute_pd_concat(params: dict, inputs: list[dict]) -> dict:
     if len(inputs) < 2:
-        return {"output": [], "error": "Concat requires 2 inputs"}
+        df = _df_from_input(_first_input(inputs))
+        return {"output": df.to_dict(orient="records"), "preview": df.head(20).to_dict(orient="records"), "rowCount": len(df), "columns": list(df.columns)}
     dfs = [_df_from_input(inp) for inp in inputs]
     axis = int(params.get("axis", "0"))
     ignore_index = params.get("ignoreIndex", "true") == "true"
@@ -534,6 +543,12 @@ def execute_pd_melt(params: dict, inputs: list[dict]) -> dict:
     value_str = params.get("valueVars", "")
     id_vars = [c.strip() for c in id_str.split(",") if c.strip()] if id_str else None
     value_vars = [c.strip() for c in value_str.split(",") if c.strip()] if value_str else None
+    if id_vars is not None:
+        id_vars = [c for c in id_vars if c in df.columns]
+    if value_vars is not None:
+        value_vars = [c for c in value_vars if c in df.columns]
+        if not value_vars:
+            value_vars = None
     try:
         melted = pd.melt(df, id_vars=id_vars, value_vars=value_vars)
         df = melted
@@ -602,7 +617,8 @@ def execute_pd_sample(params: dict, inputs: list[dict]) -> dict:
         if frac_str:
             df = df.sample(frac=float(frac_str), random_state=random_state or None)
         else:
-            df = df.sample(n=int(params.get("n", 5)), random_state=random_state or None)
+            n = min(int(params.get("n", 5)), len(df))
+            df = df.sample(n=n, random_state=random_state or None)
     except Exception as e:
         return {"output": [], "error": str(e)}
     return {"output": df.to_dict(orient="records"), "preview": df.to_dict(orient="records"), "rowCount": len(df), "columns": list(df.columns)}
@@ -620,6 +636,8 @@ def execute_pd_sample(params: dict, inputs: list[dict]) -> dict:
 def execute_pd_describe(params: dict, inputs: list[dict]) -> dict:
     inp = _first_input(inputs)
     df = _df_from_input(inp)
+    if df.empty and len(df.columns) == 0:
+        return {"output": [], "preview": [], "rowCount": 0, "columns": [], "isDescribe": True}
     include = params.get("include", "all")
     try:
         if include == "all":
@@ -676,12 +694,11 @@ def execute_pd_to_csv(params: dict, inputs: list[dict]) -> dict:
     path = params.get("path", "")
     index = params.get("index", "false") == "true"
     try:
+        csv_str = df.to_csv(index=index)
         if path:
             df.to_csv(path, index=index, encoding=params.get("encoding", "utf-8"))
-            return {"output": f"Saved to {path}", "rowCount": len(df)}
-        else:
-            csv_str = df.to_csv(index=index)
-            return {"output": csv_str, "rowCount": len(df)}
+            return {"output": csv_str, "filePath": path, "savedMessage": f"Saved to {path}", "rowCount": len(df)}
+        return {"output": csv_str, "rowCount": len(df)}
     except Exception as e:
         return {"output": [], "error": str(e)}
 

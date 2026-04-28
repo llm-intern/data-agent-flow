@@ -13,4 +13,14 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    watch: {
+      ignored: [
+        '**/examples/generated/**',
+        '**/backend/output/**',
+        '**/.pytest_cache/**',
+        '**/__pycache__/**',
+      ],
+    },
+  },
 })

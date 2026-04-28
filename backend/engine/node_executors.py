@@ -58,6 +58,47 @@ def register_node(
 def get_executor(node_type: str) -> callable | None:
     return _NODE_REGISTRY.get(node_type)
 
+def normalize_node_params(data: dict) -> dict:
+    """Merge UI paramValues into executor params and tolerate older example keys."""
+    params = copy.deepcopy(data) if isinstance(data, dict) else {}
+    param_values = params.pop("paramValues", None)
+    if isinstance(param_values, dict):
+        params.update(param_values)
+
+    aliases = {
+        "filepath": "path",
+        "file_path": "path",
+        "output_path": "path",
+        "test_size": "testSize",
+        "new_name": "newName",
+        "repo_id": "repoId",
+        "filename": "fileName",
+        "file_name": "fileName",
+        "mime_type": "mimeType",
+        "sheet_name": "sheetName",
+        "n_rows": "nRows",
+        "batch_size": "batchSize",
+        "num_shards": "numShards",
+        "id_vars": "idVars",
+        "value_vars": "valueVars",
+        "group_by": "groupBy",
+        "agg_column": "aggColumn",
+        "agg_func": "aggFunc",
+        "sort_by": "sortBy",
+        "random_state": "randomState",
+        "mapper": "mapping",
+        "x": "xField",
+        "y": "yField",
+        "value_key": "valueField",
+    }
+    for old_key, new_key in aliases.items():
+        if old_key in params and new_key not in params:
+            params[new_key] = params[old_key]
+    if "format" not in params and "type" in params and params.get("type") != data.get("type"):
+        params["format"] = params["type"]
+
+    return params
+
 def list_nodes() -> list[dict]:
     """Return metadata for all registered nodes (for frontend discovery)."""
     result = []
@@ -430,7 +471,7 @@ def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
     for nid in order:
         node = node_map[nid]
         node_type = node.get("data", {}).get("type", "")
-        node_params = node.get("data", {})
+        node_params = normalize_node_params(node.get("data", {}))
         # Collect inputs from upstream results
         upstream = []
         for edge in sub_edges:

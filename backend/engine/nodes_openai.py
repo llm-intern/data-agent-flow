@@ -567,8 +567,14 @@ def execute_openai_prompt_template(params: dict, inputs: list[dict]) -> dict:
         data = inp.get("output", inp)
         if isinstance(data, dict):
             variables = {str(k): str(v) for k, v in data.items()}
+        else:
+            variables = {"data": str(data)}
     try:
-        rendered = template.format(**variables)
+        class SafeVariables(dict):
+            def __missing__(self, key):
+                return ""
+
+        rendered = template.format_map(SafeVariables(variables))
         return {"output": rendered}
     except Exception as e:
         return {"output": template, "error": str(e)}

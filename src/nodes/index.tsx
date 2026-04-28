@@ -24,4 +24,10 @@ function getNodeComponent(type: string): ComponentType<NodeProps> {
   return GenericNode
 }
 
+function CustomNode(props: NodeProps) {
+  const Component = getNodeComponent(props.data.type)
+  return <Component {...props} />
+}
+
 export { getNodeComponent }
+export default CustomNode

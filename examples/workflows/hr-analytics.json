@@ -10,7 +10,7 @@
         "y": 50
       },
       "data": {
-        "title": "Load Employee CSV",
+        "title": "加载员工CSV",
         "type": "pandas-read-csv",
         "_status": "idle",
         "paramValues": {
@@ -27,7 +27,7 @@
         "y": 200
       },
       "data": {
-        "title": "Load Employee JSON",
+        "title": "加载员工JSON",
         "type": "pandas-read-json",
         "_status": "idle",
         "paramValues": {
@@ -44,7 +44,7 @@
         "y": 120
       },
       "data": {
-        "title": "Merge Data Sources",
+        "title": "合并数据源",
         "type": "pandas-concat",
         "_status": "idle",
         "paramValues": {
@@ -61,7 +61,7 @@
         "y": 120
       },
       "data": {
-        "title": "Remove Duplicates",
+        "title": "去重",
         "type": "pandas-drop-duplicates",
         "_status": "idle",
         "paramValues": {
@@ -78,7 +78,7 @@
         "y": 120
       },
       "data": {
-        "title": "Fill Missing Values",
+        "title": "填充缺失值",
         "type": "pandas-fillna",
         "_status": "idle",
         "paramValues": {
@@ -95,7 +95,7 @@
         "y": 120
       },
       "data": {
-        "title": "Cast Types",
+        "title": "类型转换",
         "type": "pandas-astype",
         "_status": "idle",
         "paramValues": {
@@ -113,7 +113,7 @@
         "y": 50
       },
       "data": {
-        "title": "Select Core Fields",
+        "title": "选择核心字段",
         "type": "pandas-select-columns",
         "_status": "idle",
         "paramValues": {
@@ -130,7 +130,7 @@
         "y": 200
       },
       "data": {
-        "title": "Select Salary Fields",
+        "title": "选择薪资字段",
         "type": "pandas-select-columns",
         "_status": "idle",
         "paramValues": {
@@ -147,7 +147,7 @@
         "y": 50
       },
       "data": {
-        "title": "Dept Statistics",
+        "title": "部门统计",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -165,7 +165,7 @@
         "y": 200
       },
       "data": {
-        "title": "Salary by Dept",
+        "title": "按部门薪资",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -183,7 +183,7 @@
         "y": 50
       },
       "data": {
-        "title": "Sort by Avg Salary",
+        "title": "按平均薪资排序",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -201,7 +201,7 @@
         "y": 200
       },
       "data": {
-        "title": "Sort by Total Salary",
+        "title": "按总薪资排序",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -219,7 +219,7 @@
         "y": 350
       },
       "data": {
-        "title": "Filter Senior+",
+        "title": "筛选高级+",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -238,7 +238,7 @@
         "y": 500
       },
       "data": {
-        "title": "Filter Junior",
+        "title": "筛选初级",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -257,7 +257,7 @@
         "y": 350
       },
       "data": {
-        "title": "Senior by City",
+        "title": "按城市高级员工",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -275,7 +275,7 @@
         "y": 500
       },
       "data": {
-        "title": "Junior by City",
+        "title": "按城市初级员工",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -293,7 +293,7 @@
         "y": 650
       },
       "data": {
-        "title": "Statistical Summary",
+        "title": "统计摘要",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -308,7 +308,7 @@
         "y": 780
       },
       "data": {
-        "title": "Level Distribution",
+        "title": "级别分布",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -325,7 +325,7 @@
         "y": 900
       },
       "data": {
-        "title": "City Distribution",
+        "title": "城市分布",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -342,7 +342,7 @@
         "y": 650
       },
       "data": {
-        "title": "Dept x Level Pivot",
+        "title": "部门×级别透视",
         "type": "pandas-pivot-table",
         "_status": "idle",
         "paramValues": {
@@ -362,7 +362,7 @@
         "y": 1020
       },
       "data": {
-        "title": "High Performers",
+        "title": "高绩效员工",
         "type": "pandas-query",
         "_status": "idle",
         "paramValues": {
@@ -379,7 +379,7 @@
         "y": 350
       },
       "data": {
-        "title": "Add Tenure Column",
+        "title": "新增工龄列",
         "type": "pandas-assign",
         "_status": "idle",
         "paramValues": {
@@ -397,7 +397,7 @@
         "y": 1020
       },
       "data": {
-        "title": "Tenure by Level",
+        "title": "按级别工龄",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -415,7 +415,7 @@
         "y": 50
       },
       "data": {
-        "title": "Preview Top Depts",
+        "title": "预览顶级部门",
         "type": "pandas-head",
         "_status": "idle",
         "paramValues": {
@@ -432,7 +432,7 @@
         "y": 50
       },
       "data": {
-        "title": "Dept Stats Table",
+        "title": "部门统计表",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -447,7 +447,7 @@
         "y": 200
       },
       "data": {
-        "title": "Salary by Dept Chart",
+        "title": "部门薪资图表",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -465,7 +465,7 @@
         "y": 350
       },
       "data": {
-        "title": "Senior by City Chart",
+        "title": "城市高级员工图表",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -483,7 +483,7 @@
         "y": 500
       },
       "data": {
-        "title": "Junior by City Chart",
+        "title": "城市初级员工图表",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -501,7 +501,7 @@
         "y": 650
       },
       "data": {
-        "title": "Avg Salary Metric",
+        "title": "平均薪资指标",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -519,7 +519,7 @@
         "y": 350
       },
       "data": {
-        "title": "Level Distribution Chart",
+        "title": "级别分布图表",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -537,7 +537,7 @@
         "y": 780
       },
       "data": {
-        "title": "Salary vs Rating",
+        "title": "薪资vs评分",
         "type": "streamlit-scatter-chart",
         "_status": "idle",
         "paramValues": {
@@ -555,7 +555,7 @@
         "y": 500
       },
       "data": {
-        "title": "Analysis Summary",
+        "title": "分析摘要",
         "type": "streamlit-markdown",
         "_status": "idle",
         "paramValues": {
@@ -572,7 +572,7 @@
         "y": 900
       },
       "data": {
-        "title": "Total Employees",
+        "title": "总员工数",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -590,7 +590,7 @@
         "y": 1020
       },
       "data": {
-        "title": "Sample High Performers",
+        "title": "采样高绩效",
         "type": "pandas-sample",
         "_status": "idle",
         "paramValues": {
@@ -607,7 +607,7 @@
         "y": 780
       },
       "data": {
-        "title": "High Performers Table",
+        "title": "高绩效表",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -622,7 +622,7 @@
         "y": 900
       },
       "data": {
-        "title": "Tenure Distribution",
+        "title": "工龄分布",
         "type": "streamlit-area-chart",
         "_status": "idle",
         "paramValues": {
@@ -640,7 +640,7 @@
         "y": 1020
       },
       "data": {
-        "title": "Export Results CSV",
+        "title": "导出CSV结果",
         "type": "pandas-to-csv",
         "_status": "idle",
         "paramValues": {
@@ -657,7 +657,7 @@
         "y": 50
       },
       "data": {
-        "title": "Display Summary",
+        "title": "显示摘要",
         "type": "streamlit-write",
         "_status": "idle",
         "paramValues": {},
@@ -672,7 +672,7 @@
         "y": 650
       },
       "data": {
-        "title": "Melt Pivot Table",
+        "title": "逆透视表",
         "type": "pandas-melt",
         "_status": "idle",
         "paramValues": {
@@ -690,7 +690,7 @@
         "y": 1150
       },
       "data": {
-        "title": "Dept x Level Heatmap",
+        "title": "部门×级别热力图",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -708,7 +708,7 @@
         "y": 350
       },
       "data": {
-        "title": "Rename Columns",
+        "title": "重命名列",
         "type": "pandas-rename-columns",
         "_status": "idle",
         "paramValues": {
@@ -725,7 +725,7 @@
         "y": 200
       },
       "data": {
-        "title": "Download Report",
+        "title": "下载报告",
         "type": "streamlit-download-button",
         "_status": "idle",
         "paramValues": {

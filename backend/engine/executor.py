@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from typing import Any
-from .node_executors import get_executor
+from .node_executors import get_executor, normalize_node_params
 from .schemas import get_schema
 
 
@@ -46,7 +46,7 @@ def execute_workflow(nodes: list[dict], edges: list[dict]) -> dict:
     for nid in order:
         node = node_map[nid]
         node_type = node.get("data", {}).get("type", "")
-        node_params = node.get("data", {})
+        node_params = normalize_node_params(node.get("data", {}))
 
         # Collect upstream outputs
         upstream: list[dict] = []
@@ -119,6 +119,6 @@ def execute_single_node(
     if not executor:
         return {"output": [], "error": f"Unknown node type: {node_type}"}
     try:
-        return executor(params, inputs)
+        return executor(normalize_node_params(params), inputs)
     except Exception as e:
         return {"output": [], "error": str(e)}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import useFlowStore from './store'
+import { BlockEnum, NodeStatus } from './types'
 
 const API_BASE = 'http://localhost:8000/api'
 
@@ -17,8 +18,6 @@ export default function WelcomePage({ onDismiss }: { onDismiss: () => void }) {
   const [examples, setExamples] = useState<Example[]>([])
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<'all' | 'simple' | 'workflow'>('all')
-  const loadProject = useFlowStore(s => s.loadProject)
-  const setCurrentProjectName = useFlowStore(s => s.setCurrentProjectName)
 
   useEffect(() => {
     fetch(`${API_BASE}/examples`)
@@ -44,6 +43,7 @@ export default function WelcomePage({ onDismiss }: { onDismiss: () => void }) {
       .then(r => r.json())
       .then(data => {
         const store = useFlowStore.getState()
+        store.newProject()
         if (ex.type === 'workflow') {
           store.setNodes(data.nodes || [])
           store.setEdges(data.edges || [])
@@ -56,14 +56,14 @@ export default function WelcomePage({ onDismiss }: { onDismiss: () => void }) {
             type: 'custom',
             position: { x: 200, y: 200 },
             data: {
-              type: 'json-viewer',
+              type: BlockEnum.JsonViewer,
               title: data.name || ex.name,
               desc: '',
               paramValues: {},
               _connectedSourceHandleIds: [],
               _connectedTargetHandleIds: [],
-              _result: { code: data.code },
-              _status: 'succeeded',
+              _result: { code: data.code, language: 'python' },
+              _status: NodeStatus.Succeeded,
             },
           }])
           store.setEdges([])

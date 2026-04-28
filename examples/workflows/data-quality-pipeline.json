@@ -10,7 +10,7 @@
         "y": 50
       },
       "data": {
-        "title": "Load Employees CSV",
+        "title": "加载员工CSV",
         "type": "pandas-read-csv",
         "_status": "idle",
         "paramValues": {
@@ -27,7 +27,7 @@
         "y": 200
       },
       "data": {
-        "title": "Load Sales JSON",
+        "title": "加载销售JSON",
         "type": "pandas-read-json",
         "_status": "idle",
         "paramValues": {
@@ -44,7 +44,7 @@
         "y": 50
       },
       "data": {
-        "title": "Profile Employees",
+        "title": "员工概况",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -59,7 +59,7 @@
         "y": 200
       },
       "data": {
-        "title": "Profile Sales",
+        "title": "销售概况",
         "type": "pandas-describe",
         "_status": "idle",
         "paramValues": {},
@@ -74,7 +74,7 @@
         "y": 350
       },
       "data": {
-        "title": "Preview Employees",
+        "title": "预览员工",
         "type": "pandas-head",
         "_status": "idle",
         "paramValues": {
@@ -91,7 +91,7 @@
         "y": 480
       },
       "data": {
-        "title": "Preview Sales",
+        "title": "预览销售",
         "type": "pandas-head",
         "_status": "idle",
         "paramValues": {
@@ -108,7 +108,7 @@
         "y": 610
       },
       "data": {
-        "title": "Sample Employees",
+        "title": "采样员工",
         "type": "pandas-sample",
         "_status": "idle",
         "paramValues": {
@@ -125,7 +125,7 @@
         "y": 50
       },
       "data": {
-        "title": "Dept Value Counts",
+        "title": "部门值计数",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -142,7 +142,7 @@
         "y": 200
       },
       "data": {
-        "title": "Region Value Counts",
+        "title": "区域值计数",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -159,7 +159,7 @@
         "y": 350
       },
       "data": {
-        "title": "Level Value Counts",
+        "title": "级别值计数",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -176,7 +176,7 @@
         "y": 480
       },
       "data": {
-        "title": "Product Value Counts",
+        "title": "产品值计数",
         "type": "pandas-value-counts",
         "_status": "idle",
         "paramValues": {
@@ -193,7 +193,7 @@
         "y": 610
       },
       "data": {
-        "title": "Check Duplicates",
+        "title": "检查重复",
         "type": "pandas-drop-duplicates",
         "_status": "idle",
         "paramValues": {},
@@ -208,7 +208,7 @@
         "y": 740
       },
       "data": {
-        "title": "Check Nulls",
+        "title": "检查空值",
         "type": "pandas-dropna",
         "_status": "idle",
         "paramValues": {},
@@ -223,7 +223,7 @@
         "y": 610
       },
       "data": {
-        "title": "Fill Nulls",
+        "title": "填充空值",
         "type": "pandas-fillna",
         "_status": "idle",
         "paramValues": {
@@ -240,7 +240,7 @@
         "y": 740
       },
       "data": {
-        "title": "Validate Types",
+        "title": "验证类型",
         "type": "pandas-astype",
         "_status": "idle",
         "paramValues": {
@@ -258,7 +258,7 @@
         "y": 50
       },
       "data": {
-        "title": "Outlier Salary High",
+        "title": "薪资异常高",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -277,7 +277,7 @@
         "y": 200
       },
       "data": {
-        "title": "Outlier Revenue High",
+        "title": "收入异常高",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -296,7 +296,7 @@
         "y": 350
       },
       "data": {
-        "title": "Low Rating Check",
+        "title": "低评分检查",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -315,7 +315,7 @@
         "y": 480
       },
       "data": {
-        "title": "Low Margin Check",
+        "title": "低利润率检查",
         "type": "pandas-filter-rows",
         "_status": "idle",
         "paramValues": {
@@ -334,7 +334,7 @@
         "y": 50
       },
       "data": {
-        "title": "Sort by Salary",
+        "title": "按薪资排序",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -352,7 +352,7 @@
         "y": 200
       },
       "data": {
-        "title": "Sort by Revenue",
+        "title": "按收入排序",
         "type": "pandas-sort-values",
         "_status": "idle",
         "paramValues": {
@@ -370,7 +370,7 @@
         "y": 350
       },
       "data": {
-        "title": "Salary Stats by Dept",
+        "title": "部门薪资统计",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -388,7 +388,7 @@
         "y": 480
       },
       "data": {
-        "title": "Revenue Stats by Region",
+        "title": "区域收入统计",
         "type": "pandas-groupby-agg",
         "_status": "idle",
         "paramValues": {
@@ -406,7 +406,7 @@
         "y": 610
       },
       "data": {
-        "title": "Dept x Level Quality",
+        "title": "部门×级别质量",
         "type": "pandas-pivot-table",
         "_status": "idle",
         "paramValues": {
@@ -426,7 +426,7 @@
         "y": 50
       },
       "data": {
-        "title": "Employee Profile Table",
+        "title": "员工概况表",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -441,7 +441,7 @@
         "y": 200
       },
       "data": {
-        "title": "Sales Profile Table",
+        "title": "销售概况表",
         "type": "streamlit-dataframe",
         "_status": "idle",
         "paramValues": {},
@@ -456,7 +456,7 @@
         "y": 350
       },
       "data": {
-        "title": "Dept Distribution",
+        "title": "部门分布",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -474,7 +474,7 @@
         "y": 480
       },
       "data": {
-        "title": "Region Distribution",
+        "title": "区域分布",
         "type": "streamlit-bar-chart",
         "_status": "idle",
         "paramValues": {
@@ -492,7 +492,7 @@
         "y": 610
       },
       "data": {
-        "title": "Null Count",
+        "title": "空值计数",
         "type": "streamlit-metric",
         "_status": "idle",
         "paramValues": {
@@ -510,7 +510,7 @@
         "y": 740
       },
       "data": {
-        "title": "Salary vs Rating",
+        "title": "薪资vs评分",
         "type": "streamlit-scatter-chart",
         "_status": "idle",
         "paramValues": {
@@ -528,7 +528,7 @@
         "y": 50
       },
       "data": {
-        "title": "Quality Report",
+        "title": "质量报告",
         "type": "streamlit-markdown",
         "_status": "idle",
         "paramValues": {
@@ -545,7 +545,7 @@
         "y": 200
       },
       "data": {
-        "title": "Summary Stats",
+        "title": "统计概要",
         "type": "streamlit-write",
         "_status": "idle",
         "paramValues": {},
@@ -560,7 +560,7 @@
         "y": 350
       },
       "data": {
-        "title": "Export Clean Data",
+        "title": "导出清洗数据",
         "type": "pandas-to-csv",
         "_status": "idle",
         "paramValues": {
@@ -577,7 +577,7 @@
         "y": 480
       },
       "data": {
-        "title": "Download Clean Data",
+        "title": "下载清洗数据",
         "type": "streamlit-download-button",
         "_status": "idle",
         "paramValues": {
@@ -595,7 +595,7 @@
         "y": 740
       },
       "data": {
-        "title": "Combine Cleaned Data",
+        "title": "合并清洗数据",
         "type": "pandas-concat",
         "_status": "idle",
         "paramValues": {
@@ -612,7 +612,7 @@
         "y": 610
       },
       "data": {
-        "title": "Quality Trend",
+        "title": "质量趋势",
         "type": "streamlit-line-chart",
         "_status": "idle",
         "paramValues": {
@@ -630,7 +630,7 @@
         "y": 870
       },
       "data": {
-        "title": "Standardize Columns",
+        "title": "标准化列",
         "type": "pandas-rename-columns",
         "_status": "idle",
         "paramValues": {
@@ -647,7 +647,7 @@
         "y": 740
       },
       "data": {
-        "title": "Coverage Chart",
+        "title": "覆盖率图表",
         "type": "streamlit-area-chart",
         "_status": "idle",
         "paramValues": {

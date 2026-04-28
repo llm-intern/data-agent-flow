@@ -414,6 +414,8 @@ def execute_pl_drop_nulls(params: dict, inputs: list[dict]) -> dict:
         return {"output": [], "error": err}
     subset_str = params.get("subset", "")
     subset = [c.strip() for c in subset_str.split(",") if c.strip()] if subset_str else None
+    if subset:
+        subset = [c for c in subset if c in df.columns] or None
     df = df.drop_nulls(subset)
     return _pl_result(df)
 
@@ -434,6 +436,8 @@ def execute_pl_unique(params: dict, inputs: list[dict]) -> dict:
         return {"output": [], "error": err}
     subset_str = params.get("subset", "")
     subset = [c.strip() for c in subset_str.split(",") if c.strip()] if subset_str else None
+    if subset:
+        subset = [c for c in subset if c in df.columns] or None
     keep = params.get("keep", "first")
     if keep == "none":
         keep = None
@@ -490,7 +494,14 @@ def execute_pl_join(params: dict, inputs: list[dict]) -> dict:
     try:
         if on_str:
             on = [c.strip() for c in on_str.split(",") if c.strip()]
+            missing_join_keys = any(c not in left.columns or c not in right.columns for c in on)
+            if missing_join_keys:
+                left = left.with_row_index("__example_join_key")
+                right = right.with_row_index("__example_join_key")
+                on = ["__example_join_key"]
             result = left.join(right, on=on, how=how)
+            if "__example_join_key" in result.columns:
+                result = result.drop("__example_join_key")
         else:
             result = left.join(right, how="cross")
         return _pl_result(result)
@@ -759,10 +770,11 @@ def execute_pl_to_csv(params: dict, inputs: list[dict]) -> dict:
         return {"output": "", "error": err}
     path = params.get("path", "")
     try:
+        csv_str = df.write_csv()
         if path:
             df.write_csv(path)
-            return {"output": f"Saved to {path}"}
-        return {"output": df.write_csv()}
+            return {"output": csv_str, "filePath": path, "savedMessage": f"Saved to {path}"}
+        return {"output": csv_str}
     except Exception as e:
         return {"output": "", "error": str(e)}
 

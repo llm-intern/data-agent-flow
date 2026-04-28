@@ -2,6 +2,8 @@ import { memo, useMemo } from 'react'
 import { type CommonNodeType, type NodeIOSchema } from '../types'
 import useFlowStore from '../store'
 import BaseNode from './base-node'
+import DownloadButton from './download-button'
+import EChartPreview from './echart-preview'
 
 const CATEGORY_COLORS: Record<string, string> = {
   io: '#296dff',
@@ -42,11 +44,11 @@ function GenericInner({ data }: { data: CommonNodeType }) {
   const hasTable = result?.isTable && result?.preview
   const hasMarkdown = result?.markdown
   const hasStats = result?.stats
+  const hasDownload = result?.widget?.type === 'download_button'
 
-  // Data flow: show output keys from result
   const outputKeys = useMemo(() => {
     if (!result || typeof result !== 'object') return null
-    const keys = Object.keys(result).filter(k => !k.startsWith('_') && k !== 'widget')
+    const keys = Object.keys(result).filter(k => !k.startsWith('_') && k !== 'widget' && k !== 'echartOption')
     return keys.length > 0 ? keys : null
   }, [result])
 
@@ -67,7 +69,7 @@ function GenericInner({ data }: { data: CommonNodeType }) {
         <div className="truncate text-[0.6rem] text-text-secondary">{data.desc}</div>
       )}
       {hasError && (
-        <div className="rounded bg-red-50 px-1 py-0.5 text-[0.5rem] text-red-600 truncate">{result.error}</div>
+        <div className="truncate rounded bg-red-50 px-1 py-0.5 text-[0.5rem] text-red-600">{result.error}</div>
       )}
       {hasTable && (
         <div className="text-[0.5rem] text-text-tertiary">{result.rowCount} 行</div>
@@ -76,19 +78,23 @@ function GenericInner({ data }: { data: CommonNodeType }) {
         <div className="text-[0.6rem] font-semibold text-text-primary">{result.metric.label}: {result.metric.value}</div>
       )}
       {hasMarkdown && (
-        <div className="text-[0.5rem] text-text-secondary line-clamp-3">{result.markdown}</div>
+        <div className="line-clamp-3 text-[0.5rem] text-text-secondary">{result.markdown}</div>
       )}
       {hasStats && (
-        <div className="text-[0.5rem] text-text-tertiary">均值: {typeof result.stats.mean === 'number' ? result.stats.mean.toFixed(2) : '—'}</div>
+        <div className="text-[0.5rem] text-text-tertiary">均值: {typeof result.stats.mean === 'number' ? result.stats.mean.toFixed(2) : '-'}</div>
       )}
       {hasEchart && (
-        <div className="text-[0.5rem] text-text-tertiary">图表就绪</div>
+        <div className="rounded-lg border border-divider-regular bg-background-section-damp p-1">
+          <EChartPreview option={result.echartOption} height={120} />
+        </div>
       )}
-      {/* Data flow: show output keys */}
+      {hasDownload && (
+        <DownloadButton data={result.output} widget={result.widget} compact />
+      )}
       {outputKeys && (
-        <div className="flex flex-wrap gap-0.5 mt-0.5">
+        <div className="mt-0.5 flex flex-wrap gap-0.5">
           {outputKeys.map(k => (
-            <span key={k} className="rounded bg-blue-50 px-1 py-px text-[0.4rem] font-mono text-blue-600 border border-blue-200">
+            <span key={k} className="rounded border border-blue-200 bg-blue-50 px-1 py-px font-mono text-[0.4rem] text-blue-600">
               {k}
             </span>
           ))}

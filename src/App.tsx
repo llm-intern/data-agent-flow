@@ -1,25 +1,19 @@
-import { useState, useCallback, useMemo, type FC } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FC } from 'react'
 import ReactFlow, {
-  type Connection,
-  type EdgeChange,
-  type NodeChange,
-  type Viewport,
   Background,
   Controls,
   MiniMap,
+  type OnSelectionChangeFunc,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
-import useFlowStore from './store'
-import { CUSTOM_EDGE } from './constants'
-import { type Node as FlowNode, type Edge, NodeStatus, type SubFlowBreadcrumb } from './types'
 import WelcomePage from './welcome-page'
-import CustomNode from './nodes'
 import CustomEdgeComponent from './custom-edge'
+import CustomNode from './nodes'
+import DownloadButton from './nodes/download-button'
+import EChartPreview from './nodes/echart-preview'
 import { getPanel } from './panels'
-
-const API_BASE = 'http://localhost:8000/api'
-
-// ── 分类颜色 ──────────────────────────────────────────────────
+import useFlowStore from './store'
+import { BlockEnum, NodeStatus, type Node as FlowNode, type NodeIOSchema, type SubFlowBreadcrumb } from './types'
 
 const CATEGORY_COLORS: Record<string, string> = {
   io: '#296dff',
@@ -43,315 +37,268 @@ const CATEGORY_LABELS: Record<string, string> = {
   pipeline: '管道',
 }
 
-// ── 工具栏子分组 ──────────────────────────────────────────────────
-
-type ToolbarItem = { type: string; label: string }
-
-type ToolbarSubGroup = {
-  label: string
-  items: ToolbarItem[]
+const NODE_LABELS: Record<string, string> = {
+  'data-reader': '数据读取',
+  'json-viewer': 'JSON查看',
+  'data-viz': '数据可视化',
+  'schema-extractor': 'Schema提取',
+  'data-transform': '数据转换',
+  'compile-export': '编译导出',
+  'sub-flow': '子图',
+  'pandas-read-csv': '读取CSV',
+  'pandas-read-json': '读取JSON',
+  'pandas-read-parquet': '读取Parquet',
+  'pandas-read-excel': '读取Excel',
+  'pandas-select-columns': '选择列',
+  'pandas-rename-columns': '重命名列',
+  'pandas-drop-columns': '删除列',
+  'pandas-filter-rows': '过滤行',
+  'pandas-query': '查询',
+  'pandas-assign': '新增列',
+  'pandas-astype': '类型转换',
+  'pandas-fillna': '填充空值',
+  'pandas-dropna': '删除空值',
+  'pandas-drop-duplicates': '去重',
+  'pandas-sort-values': '排序',
+  'pandas-merge': '合并',
+  'pandas-concat': '拼接',
+  'pandas-groupby-agg': '分组聚合',
+  'pandas-pivot-table': '透视表',
+  'pandas-melt': '逆透视',
+  'pandas-explode': '展开',
+  'pandas-head': '前N行',
+  'pandas-sample': '采样',
+  'pandas-describe': '描述统计',
+  'pandas-value-counts': '值计数',
+  'pandas-to-csv': '导出CSV',
+  'pandas-to-json': '导出JSON',
+  'pandas-to-parquet': '导出Parquet',
+  'pandas-to-excel': '导出Excel',
+  'np-array': '创建数组',
+  'np-reshape': '变形',
+  'np-stats': '统计',
+  'np-arithmetic': '运算',
+  'np-concat': '拼接',
+  'streamlit-file-uploader': '文件上传',
+  'streamlit-text-input': '文本输入',
+  'streamlit-text-area': '文本区域',
+  'streamlit-number-input': '数字输入',
+  'streamlit-selectbox': '下拉选择',
+  'streamlit-multiselect': '多选',
+  'streamlit-slider': '滑块',
+  'streamlit-checkbox': '复选框',
+  'streamlit-button': '按钮',
+  'streamlit-write': '文本输出',
+  'streamlit-markdown': 'Markdown',
+  'streamlit-code': '代码',
+  'streamlit-json': 'JSON',
+  'streamlit-dataframe': '数据表',
+  'streamlit-data-editor': '数据编辑',
+  'streamlit-table': '静态表格',
+  'streamlit-metric': '指标卡',
+  'streamlit-line-chart': '折线图',
+  'streamlit-bar-chart': '柱状图',
+  'streamlit-area-chart': '面积图',
+  'streamlit-scatter-chart': '散点图',
+  'streamlit-map': '地图',
+  'streamlit-image': '图片',
+  'streamlit-audio': '音频',
+  'streamlit-video': '视频',
+  'streamlit-download-button': '下载按钮',
+  'streamlit-columns': '分栏',
+  'streamlit-tabs': '标签页',
+  'streamlit-expander': '展开器',
+  'openai-chat-completion': '对话补全',
+  'openai-responses-create': '响应创建',
+  'openai-text-generation': '文本生成',
+  'openai-embedding': '向量嵌入',
+  'openai-batch-embedding': '批量嵌入',
+  'openai-image-generation': '图像生成',
+  'openai-image-edit': '图像编辑',
+  'openai-audio-transcription': '语音转文字',
+  'openai-audio-translation': '语音翻译',
+  'openai-text-to-speech': '文字转语音',
+  'openai-structured-output': '结构化输出',
+  'openai-json-schema-parse': 'JSON解析',
+  'openai-classify-text': '文本分类',
+  'openai-extract-fields': '字段提取',
+  'openai-summarize-text': '文本摘要',
+  'openai-rewrite-text': '文本改写',
+  'openai-translate-text': '文本翻译',
+  'openai-rerank-like-score': '重排评分',
+  'openai-prompt-template': '提示词模板',
+  'polars-read-csv': '读取CSV',
+  'polars-read-json': '读取JSON',
+  'polars-read-parquet': '读取Parquet',
+  'polars-read-excel': '读取Excel',
+  'polars-scan-csv': '扫描CSV',
+  'polars-scan-parquet': '扫描Parquet',
+  'polars-scan-ndjson': '扫描NDJSON',
+  'polars-select-columns': '选择列',
+  'polars-rename-columns': '重命名列',
+  'polars-drop-columns': '删除列',
+  'polars-filter-rows': '过滤行',
+  'polars-with-columns': '新增列',
+  'polars-cast': '类型转换',
+  'polars-fill-null': '填充空值',
+  'polars-drop-nulls': '删除空值',
+  'polars-unique': '去重',
+  'polars-sort': '排序',
+  'polars-join': '连接',
+  'polars-concat': '拼接',
+  'polars-group-by-agg': '分组聚合',
+  'polars-pivot': '透视',
+  'polars-melt': '逆透视',
+  'polars-explode': '展开',
+  'polars-collect': '收集',
+  'polars-head': '前N行',
+  'polars-sample': '采样',
+  'polars-describe': '描述统计',
+  'polars-to-pandas': '转Pandas',
+  'polars-to-arrow': '转Arrow',
+  'polars-to-csv': '导出CSV',
+  'polars-to-parquet': '导出Parquet',
+  'datasets-load-dataset': '加载数据集',
+  'datasets-load-from-disk': '从磁盘加载',
+  'datasets-save-to-disk': '保存到磁盘',
+  'datasets-from-pandas': '从Pandas创建',
+  'datasets-to-pandas': '转Pandas',
+  'datasets-from-dict': '从字典创建',
+  'datasets-from-json': '从JSON创建',
+  'datasets-from-csv': '从CSV创建',
+  'datasets-from-parquet': '从Parquet创建',
+  'datasets-map': '映射',
+  'datasets-batch-map': '批量映射',
+  'datasets-filter': '过滤',
+  'datasets-select': '选择',
+  'datasets-shuffle': '打乱',
+  'datasets-sort': '排序',
+  'datasets-train-test-split': '训练/测试拆分',
+  'datasets-shard': '分片',
+  'datasets-rename-column': '重命名列',
+  'datasets-rename-columns': '批量重命名',
+  'datasets-remove-columns': '删除列',
+  'datasets-cast': '类型转换',
+  'datasets-cast-column': '列类型转换',
+  'datasets-flatten': '扁平化',
+  'datasets-concatenate-datasets': '拼接数据集',
+  'datasets-interleave-datasets': '交错数据集',
+  'datasets-with-format': '设置格式',
+  'datasets-set-format': '格式化',
+  'datasets-reset-format': '重置格式',
+  'datasets-add-column': '添加列',
+  'datasets-add-item': '添加项',
+  'datasets-push-to-hub': '推送到Hub',
 }
 
-type ToolbarGroup = {
+type ToolbarItem = {
+  type: string
+  label: string
   category: string
-  label: string
-  color: string
-  subGroups: ToolbarSubGroup[]
 }
 
-const TOOLBAR_GROUPS: ToolbarGroup[] = [
-  {
-    category: 'io', label: '输入/输出', color: CATEGORY_COLORS.io,
-    subGroups: [
-      { label: '基础', items: [
-        { type: 'data-reader', label: '数据读取' },
-        { type: 'json-viewer', label: 'JSON查看' },
-        { type: 'data-viz', label: '数据可视化' },
-        { type: 'schema-extractor', label: 'Schema提取' },
-        { type: 'data-transform', label: '数据转换' },
-        { type: 'compile-export', label: '编译导出' },
-        { type: 'sub-flow', label: '子图' },
-      ]},
-    ],
-  },
-  {
-    category: 'pandas', label: 'Pandas', color: CATEGORY_COLORS.pandas,
-    subGroups: [
-      { label: '输入', items: [
-        { type: 'pandas-read-csv', label: '读取CSV' },
-        { type: 'pandas-read-json', label: '读取JSON' },
-        { type: 'pandas-read-parquet', label: '读取Parquet' },
-        { type: 'pandas-read-excel', label: '读取Excel' },
-      ]},
-      { label: '列操作', items: [
-        { type: 'pandas-select-columns', label: '选择列' },
-        { type: 'pandas-rename-columns', label: '重命名列' },
-        { type: 'pandas-drop-columns', label: '删除列' },
-        { type: 'pandas-filter-rows', label: '过滤行' },
-        { type: 'pandas-query', label: '查询' },
-      ]},
-      { label: '变换', items: [
-        { type: 'pandas-assign', label: '新增列' },
-        { type: 'pandas-astype', label: '类型转换' },
-      ]},
-      { label: '清洗', items: [
-        { type: 'pandas-fillna', label: '填充空值' },
-        { type: 'pandas-dropna', label: '删除空值' },
-        { type: 'pandas-drop-duplicates', label: '去重' },
-        { type: 'pandas-sort-values', label: '排序' },
-      ]},
-      { label: '合并', items: [
-        { type: 'pandas-merge', label: '合并' },
-        { type: 'pandas-concat', label: '拼接' },
-        { type: 'pandas-groupby-agg', label: '分组聚合' },
-        { type: 'pandas-pivot-table', label: '透视表' },
-        { type: 'pandas-melt', label: '逆透视' },
-        { type: 'pandas-explode', label: '展开' },
-      ]},
-      { label: '查看', items: [
-        { type: 'pandas-head', label: '前N行' },
-        { type: 'pandas-sample', label: '采样' },
-        { type: 'pandas-describe', label: '描述统计' },
-        { type: 'pandas-value-counts', label: '值计数' },
-      ]},
-      { label: '输出', items: [
-        { type: 'pandas-to-csv', label: '导出CSV' },
-        { type: 'pandas-to-json', label: '导出JSON' },
-        { type: 'pandas-to-parquet', label: '导出Parquet' },
-        { type: 'pandas-to-excel', label: '导出Excel' },
-      ]},
-    ],
-  },
-  {
-    category: 'numpy', label: 'NumPy', color: CATEGORY_COLORS.numpy,
-    subGroups: [
-      { label: '基础', items: [
-        { type: 'np-array', label: '创建数组' },
-        { type: 'np-reshape', label: '变形' },
-        { type: 'np-stats', label: '统计' },
-        { type: 'np-arithmetic', label: '运算' },
-        { type: 'np-concat', label: '拼接' },
-      ]},
-    ],
-  },
-  {
-    category: 'streamlit', label: 'Streamlit', color: CATEGORY_COLORS.streamlit,
-    subGroups: [
-      { label: '输入控件', items: [
-        { type: 'streamlit-file-uploader', label: '文件上传' },
-        { type: 'streamlit-text-input', label: '文本输入' },
-        { type: 'streamlit-text-area', label: '文本区域' },
-        { type: 'streamlit-number-input', label: '数字输入' },
-        { type: 'streamlit-selectbox', label: '下拉选择' },
-        { type: 'streamlit-multiselect', label: '多选' },
-        { type: 'streamlit-slider', label: '滑块' },
-        { type: 'streamlit-checkbox', label: '复选框' },
-        { type: 'streamlit-button', label: '按钮' },
-      ]},
-      { label: '展示', items: [
-        { type: 'streamlit-write', label: '文本输出' },
-        { type: 'streamlit-markdown', label: 'Markdown' },
-        { type: 'streamlit-code', label: '代码' },
-        { type: 'streamlit-json', label: 'JSON' },
-        { type: 'streamlit-dataframe', label: '数据表' },
-        { type: 'streamlit-data-editor', label: '数据编辑' },
-        { type: 'streamlit-table', label: '静态表格' },
-        { type: 'streamlit-metric', label: '指标卡' },
-      ]},
-      { label: '图表', items: [
-        { type: 'streamlit-line-chart', label: '折线图' },
-        { type: 'streamlit-bar-chart', label: '柱状图' },
-        { type: 'streamlit-area-chart', label: '面积图' },
-        { type: 'streamlit-scatter-chart', label: '散点图' },
-        { type: 'streamlit-map', label: '地图' },
-      ]},
-      { label: '媒体', items: [
-        { type: 'streamlit-image', label: '图片' },
-        { type: 'streamlit-audio', label: '音频' },
-        { type: 'streamlit-video', label: '视频' },
-      ]},
-      { label: '布局/操作', items: [
-        { type: 'streamlit-download-button', label: '下载按钮' },
-        { type: 'streamlit-columns', label: '分栏' },
-        { type: 'streamlit-tabs', label: '标签页' },
-        { type: 'streamlit-expander', label: '展开器' },
-      ]},
-    ],
-  },
-  {
-    category: 'openai', label: 'OpenAI', color: CATEGORY_COLORS.openai,
-    subGroups: [
-      { label: '对话', items: [
-        { type: 'openai-chat-completion', label: '对话补全' },
-        { type: 'openai-responses-create', label: '响应创建' },
-        { type: 'openai-text-generation', label: '文本生成' },
-      ]},
-      { label: '嵌入', items: [
-        { type: 'openai-embedding', label: '向量嵌入' },
-        { type: 'openai-batch-embedding', label: '批量嵌入' },
-      ]},
-      { label: '图像', items: [
-        { type: 'openai-image-generation', label: '图像生成' },
-        { type: 'openai-image-edit', label: '图像编辑' },
-      ]},
-      { label: '音频', items: [
-        { type: 'openai-audio-transcription', label: '语音转文字' },
-        { type: 'openai-audio-translation', label: '语音翻译' },
-        { type: 'openai-text-to-speech', label: '文字转语音' },
-      ]},
-      { label: '结构化', items: [
-        { type: 'openai-structured-output', label: '结构化输出' },
-        { type: 'openai-json-schema-parse', label: 'JSON解析' },
-      ]},
-      { label: 'NLP', items: [
-        { type: 'openai-classify-text', label: '文本分类' },
-        { type: 'openai-extract-fields', label: '字段提取' },
-        { type: 'openai-summarize-text', label: '文本摘要' },
-        { type: 'openai-rewrite-text', label: '文本改写' },
-        { type: 'openai-translate-text', label: '文本翻译' },
-      ]},
-      { label: '工具', items: [
-        { type: 'openai-rerank-like-score', label: '重排序' },
-        { type: 'openai-prompt-template', label: '提示词模板' },
-      ]},
-    ],
-  },
-  {
-    category: 'polars', label: 'Polars', color: CATEGORY_COLORS.polars,
-    subGroups: [
-      { label: '输入', items: [
-        { type: 'polars-read-csv', label: '读取CSV' },
-        { type: 'polars-read-json', label: '读取JSON' },
-        { type: 'polars-read-parquet', label: '读取Parquet' },
-        { type: 'polars-read-excel', label: '读取Excel' },
-        { type: 'polars-scan-csv', label: '扫描CSV' },
-        { type: 'polars-scan-parquet', label: '扫描Parquet' },
-        { type: 'polars-scan-ndjson', label: '扫描NDJSON' },
-      ]},
-      { label: '列操作', items: [
-        { type: 'polars-select-columns', label: '选择列' },
-        { type: 'polars-rename-columns', label: '重命名列' },
-        { type: 'polars-drop-columns', label: '删除列' },
-        { type: 'polars-filter-rows', label: '过滤行' },
-        { type: 'polars-with-columns', label: '新增列' },
-        { type: 'polars-cast', label: '类型转换' },
-      ]},
-      { label: '清洗', items: [
-        { type: 'polars-fill-null', label: '填充空值' },
-        { type: 'polars-drop-nulls', label: '删除空值' },
-        { type: 'polars-unique', label: '去重' },
-        { type: 'polars-sort', label: '排序' },
-      ]},
-      { label: '合并', items: [
-        { type: 'polars-join', label: '连接' },
-        { type: 'polars-concat', label: '拼接' },
-        { type: 'polars-group-by-agg', label: '分组聚合' },
-        { type: 'polars-pivot', label: '透视' },
-        { type: 'polars-melt', label: '逆透视' },
-        { type: 'polars-explode', label: '展开' },
-      ]},
-      { label: '查看', items: [
-        { type: 'polars-collect', label: '收集' },
-        { type: 'polars-head', label: '前N行' },
-        { type: 'polars-sample', label: '采样' },
-        { type: 'polars-describe', label: '描述统计' },
-      ]},
-      { label: '转换/输出', items: [
-        { type: 'polars-to-pandas', label: '转Pandas' },
-        { type: 'polars-to-arrow', label: '转Arrow' },
-        { type: 'polars-to-csv', label: '导出CSV' },
-        { type: 'polars-to-parquet', label: '导出Parquet' },
-      ]},
-    ],
-  },
-  {
-    category: 'datasets', label: 'Datasets', color: CATEGORY_COLORS.datasets,
-    subGroups: [
-      { label: '加载', items: [
-        { type: 'datasets-load-dataset', label: '加载数据集' },
-        { type: 'datasets-load-from-disk', label: '从磁盘加载' },
-        { type: 'datasets-save-to-disk', label: '保存到磁盘' },
-      ]},
-      { label: '转换', items: [
-        { type: 'datasets-from-pandas', label: '从Pandas' },
-        { type: 'datasets-to-pandas', label: '转Pandas' },
-        { type: 'datasets-from-dict', label: '从字典' },
-        { type: 'datasets-from-json', label: '从JSON' },
-        { type: 'datasets-from-csv', label: '从CSV' },
-        { type: 'datasets-from-parquet', label: '从Parquet' },
-      ]},
-      { label: '处理', items: [
-        { type: 'datasets-map', label: '映射' },
-        { type: 'datasets-batch-map', label: '批量映射' },
-        { type: 'datasets-filter', label: '过滤' },
-        { type: 'datasets-select', label: '选择列' },
-        { type: 'datasets-shuffle', label: '打乱' },
-        { type: 'datasets-sort', label: '排序' },
-        { type: 'datasets-train-test-split', label: '训练/测试分割' },
-        { type: 'datasets-shard', label: '分片' },
-      ]},
-      { label: 'Schema', items: [
-        { type: 'datasets-rename-column', label: '重命名列' },
-        { type: 'datasets-rename-columns', label: '批量重命名' },
-        { type: 'datasets-remove-columns', label: '删除列' },
-        { type: 'datasets-cast', label: '类型转换' },
-        { type: 'datasets-cast-column', label: '列类型转换' },
-        { type: 'datasets-flatten', label: '扁平化' },
-      ]},
-      { label: '合并', items: [
-        { type: 'datasets-concatenate-datasets', label: '拼接数据集' },
-        { type: 'datasets-interleave-datasets', label: '交错数据集' },
-      ]},
-      { label: '格式', items: [
-        { type: 'datasets-with-format', label: '设置格式' },
-        { type: 'datasets-set-format', label: '格式化' },
-        { type: 'datasets-reset-format', label: '重置格式' },
-      ]},
-      { label: '修改', items: [
-        { type: 'datasets-add-column', label: '添加列' },
-        { type: 'datasets-add-item', label: '添加项' },
-      ]},
-      { label: '发布', items: [
-        { type: 'datasets-push-to-hub', label: '推送到Hub' },
-      ]},
-    ],
-  },
-]
+const toolbarBtnStyle: React.CSSProperties = {
+  padding: '4px 12px',
+  borderRadius: 6,
+  border: 'none',
+  background: 'rgba(255,255,255,0.06)',
+  color: '#94a3b8',
+  cursor: 'pointer',
+  fontSize: 12,
+}
 
-// ── 子图面包屑导航 ──────────────────────────────────────────────────
+const ErrorToast: FC = () => {
+  const errorMessage = useFlowStore(s => s.errorMessage)
+  const clearError = useFlowStore(s => s.clearError)
+
+  if (!errorMessage)
+    return null
+
+  return (
+    <div style={{
+      position: 'absolute',
+      top: 14,
+      right: 14,
+      zIndex: 20,
+      maxWidth: 420,
+      borderRadius: 10,
+      border: '1px solid rgba(248,113,113,0.35)',
+      background: 'rgba(127,29,29,0.92)',
+      color: '#fee2e2',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
+      padding: '10px 12px',
+      fontSize: 12,
+      lineHeight: 1.5,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <div style={{ color: '#fecaca', fontWeight: 700, marginBottom: 2 }}>执行失败</div>
+          <div style={{ wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{errorMessage}</div>
+        </div>
+        <button
+          onClick={clearError}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            color: '#fecaca',
+            cursor: 'pointer',
+            fontSize: 16,
+            lineHeight: 1,
+          }}
+          aria-label="关闭错误提示"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  )
+}
 
 const SubFlowBreadcrumbBar: FC = () => {
   const subFlowStack = useFlowStore(s => s.subFlowStack)
   const exitSubFlow = useFlowStore(s => s.exitSubFlow)
   const exitSubFlowToLevel = useFlowStore(s => s.exitSubFlowToLevel)
 
-  if (subFlowStack.length === 0) return null
+  if (subFlowStack.length === 0)
+    return null
 
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', gap: 6,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
       padding: '6px 16px',
       background: 'rgba(139,92,246,0.1)',
       borderBottom: '1px solid rgba(139,92,246,0.2)',
-      fontSize: 12, color: '#c4b5fd',
+      fontSize: 12,
+      color: '#c4b5fd',
     }}>
-      <button onClick={() => exitSubFlowToLevel(0)} style={{
-        padding: '2px 10px', borderRadius: 4, border: 'none',
-        background: 'rgba(139,92,246,0.2)', color: '#c4b5fd',
-        cursor: 'pointer', fontSize: 11,
-      }}>
+      <button
+        onClick={() => exitSubFlowToLevel(0)}
+        style={{
+          padding: '2px 10px',
+          borderRadius: 4,
+          border: 'none',
+          background: 'rgba(139,92,246,0.2)',
+          color: '#c4b5fd',
+          cursor: 'pointer',
+          fontSize: 11,
+        }}
+      >
         根图
       </button>
-      {subFlowStack.map((crumb: SubFlowBreadcrumb, i: number) => (
+      {subFlowStack.map((crumb: SubFlowBreadcrumb, index: number) => (
         <span key={crumb.nodeId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ color: '#64748b' }}>›</span>
+          <span style={{ color: '#64748b' }}>/</span>
           <button
-            onClick={() => i < subFlowStack.length - 1 ? exitSubFlowToLevel(i + 1) : undefined}
+            onClick={() => index < subFlowStack.length - 1 ? exitSubFlowToLevel(index + 1) : undefined}
             style={{
-              padding: '2px 8px', borderRadius: 4, border: 'none',
-              background: i === subFlowStack.length - 1 ? 'rgba(139,92,246,0.3)' : 'rgba(139,92,246,0.1)',
-              color: i === subFlowStack.length - 1 ? '#e9d5ff' : '#c4b5fd',
-              cursor: i < subFlowStack.length - 1 ? 'pointer' : 'default',
+              padding: '2px 8px',
+              borderRadius: 4,
+              border: 'none',
+              background: index === subFlowStack.length - 1 ? 'rgba(139,92,246,0.3)' : 'rgba(139,92,246,0.1)',
+              color: index === subFlowStack.length - 1 ? '#e9d5ff' : '#c4b5fd',
+              cursor: index < subFlowStack.length - 1 ? 'pointer' : 'default',
               fontSize: 11,
             }}
           >
@@ -360,20 +307,25 @@ const SubFlowBreadcrumbBar: FC = () => {
         </span>
       ))}
       <div style={{ flex: 1 }} />
-      <button onClick={() => exitSubFlow()} style={{
-        padding: '2px 10px', borderRadius: 4, border: 'none',
-        background: 'rgba(139,92,246,0.2)', color: '#c4b5fd',
-        cursor: 'pointer', fontSize: 11,
-      }}>
-        ← 返回上级
+      <button
+        onClick={exitSubFlow}
+        style={{
+          padding: '2px 10px',
+          borderRadius: 4,
+          border: 'none',
+          background: 'rgba(139,92,246,0.2)',
+          color: '#c4b5fd',
+          cursor: 'pointer',
+          fontSize: 11,
+        }}
+      >
+        返回上级
       </button>
     </div>
   )
 }
 
-// ── 顶部工具栏 ──────────────────────────────────────────────────
-
-const TopToolbar: FC = () => {
+const TopToolbar: FC<{ selectedNodeIds: string[] }> = ({ selectedNodeIds }) => {
   const isRunning = useFlowStore(s => s.isRunning)
   const runWorkflow = useFlowStore(s => s.runWorkflow)
   const newProject = useFlowStore(s => s.newProject)
@@ -381,15 +333,13 @@ const TopToolbar: FC = () => {
   const saveProjectAs = useFlowStore(s => s.saveProjectAs)
   const currentProjectName = useFlowStore(s => s.currentProjectName)
   const isModified = useFlowStore(s => s.isModified)
-  const nodes = useFlowStore(s => s.nodes)
-  const selectedNodeId = useFlowStore(s => s.selectedNodeId)
   const groupToSubFlow = useFlowStore(s => s.groupToSubFlow)
-
-  const selectedCount = nodes.filter(n => n.data?.selected).length
 
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', gap: 8,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
       padding: '8px 16px',
       background: 'rgba(15,23,42,0.95)',
       borderBottom: '1px solid rgba(255,255,255,0.06)',
@@ -399,13 +349,17 @@ const TopToolbar: FC = () => {
       </span>
       <div style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.1)' }} />
       <button onClick={newProject} style={toolbarBtnStyle}>新建</button>
-      <button onClick={saveProject} disabled={!currentProjectName} style={toolbarBtnStyle}>
-        保存
+      <button onClick={saveProject} disabled={!currentProjectName} style={toolbarBtnStyle}>保存</button>
+      <button
+        onClick={() => {
+          const name = prompt('请输入项目名称')
+          if (name)
+            saveProjectAs(name)
+        }}
+        style={toolbarBtnStyle}
+      >
+        另存为
       </button>
-      <button onClick={() => {
-        const name = prompt('请输入项目名称:')
-        if (name) saveProjectAs(name)
-      }} style={toolbarBtnStyle}>另存为</button>
       <div style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.1)' }} />
       <button
         onClick={runWorkflow}
@@ -416,19 +370,28 @@ const TopToolbar: FC = () => {
           color: isRunning ? '#64748b' : '#6ee7b7',
         }}
       >
-        {isRunning ? '运行中...' : '▶ 运行'}
+        {isRunning ? '运行中...' : '运行'}
       </button>
-      <div style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.1)' }} />
-      {selectedCount >= 2 && (
-        <button onClick={() => {
-          const ids = nodes.filter(n => n.data?.selected).map(n => n.id)
-          groupToSubFlow(ids)
-        }} style={{
-          ...toolbarBtnStyle,
-          background: 'rgba(139,92,246,0.15)', color: '#c4b5fd',
-        }}>
-          合并为子图 ({selectedCount}个节点)
+      {selectedNodeIds.length >= 2 && (
+        <button
+          onClick={() => {
+            const name = prompt('请输入子图名称（可留空）')
+            if (name !== null)
+              groupToSubFlow(selectedNodeIds, name || undefined)
+          }}
+          style={{
+            ...toolbarBtnStyle,
+            background: 'rgba(139,92,246,0.18)',
+            color: '#c4b5fd',
+          }}
+        >
+          合并为子图（{selectedNodeIds.length}）
         </button>
+      )}
+      {selectedNodeIds.length < 2 && (
+        <span style={{ color: '#64748b', fontSize: 12 }}>
+          多选：Shift/Ctrl 点击节点，或在画布空白处拖拽框选
+        </span>
       )}
       <div style={{ flex: 1 }} />
       {currentProjectName && (
@@ -440,18 +403,30 @@ const TopToolbar: FC = () => {
   )
 }
 
-const toolbarBtnStyle: React.CSSProperties = {
-  padding: '4px 12px', borderRadius: 6, border: 'none',
-  background: 'rgba(255,255,255,0.06)', color: '#94a3b8',
-  cursor: 'pointer', fontSize: 12,
-}
-
-// ── 左侧工具栏 ──────────────────────────────────────────────────
-
 const LeftToolbar: FC = () => {
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ io: true })
-  const [subExpanded, setSubExpanded] = useState<Record<string, boolean>>({})
   const addNode = useFlowStore(s => s.addNode)
+  const nodeSchemas = useFlowStore(s => s.nodeSchemas)
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ io: true })
+
+  const itemsByCategory = useMemo(() => {
+    const items: ToolbarItem[] = Object.values(nodeSchemas).map((schema: NodeIOSchema) => ({
+      type: schema.node_type,
+      label: NODE_LABELS[schema.node_type] || schema.label || schema.node_type,
+      category: schema.category || 'io',
+    }))
+
+    if (!items.some(item => item.type === BlockEnum.SubFlow)) {
+      items.unshift({ type: BlockEnum.SubFlow, label: NODE_LABELS[BlockEnum.SubFlow], category: 'io' })
+    }
+
+    const grouped = new Map<string, ToolbarItem[]>()
+    for (const item of items.sort((a, b) => a.label.localeCompare(b.label))) {
+      if (!grouped.has(item.category))
+        grouped.set(item.category, [])
+      grouped.get(item.category)!.push(item)
+    }
+    return grouped
+  }, [nodeSchemas])
 
   const handleAdd = useCallback((type: string, label: string) => {
     const id = `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
@@ -460,7 +435,7 @@ const LeftToolbar: FC = () => {
       type: 'custom',
       position: { x: 200 + Math.random() * 300, y: 150 + Math.random() * 200 },
       data: {
-        type: type as any,
+        type: type as BlockEnum,
         title: label,
         desc: '',
         paramValues: {},
@@ -473,59 +448,51 @@ const LeftToolbar: FC = () => {
 
   return (
     <div style={{
-      width: 220, overflowY: 'auto',
+      width: 240,
+      overflowY: 'auto',
       background: 'rgba(15,23,42,0.95)',
       borderRight: '1px solid rgba(255,255,255,0.06)',
       padding: '8px 0',
       fontSize: 12,
     }}>
-      {TOOLBAR_GROUPS.map(group => (
-        <div key={group.category}>
+      {Array.from(itemsByCategory.entries()).map(([category, items]) => (
+        <div key={category}>
           <div
-            onClick={() => setExpanded(p => ({ ...p, [group.category]: !p[group.category] }))}
+            onClick={() => setExpanded(prev => ({ ...prev, [category]: !prev[category] }))}
             style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '6px 12px', cursor: 'pointer',
-              color: '#e2e8f0', fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 12px',
+              cursor: 'pointer',
+              color: '#e2e8f0',
+              fontWeight: 600,
             }}
           >
             <span style={{
-              width: 8, height: 8, borderRadius: 2,
-              background: group.color, flexShrink: 0,
+              width: 8,
+              height: 8,
+              borderRadius: 2,
+              background: CATEGORY_COLORS[category] || '#64748b',
+              flexShrink: 0,
             }} />
-            <span style={{ flex: 1 }}>{group.label}</span>
-            <span style={{ color: '#64748b', fontSize: 10 }}>
-              {expanded[group.category] ? '▼' : '▶'}
-            </span>
+            <span style={{ flex: 1 }}>{CATEGORY_LABELS[category] || category}</span>
+            <span style={{ color: '#64748b', fontSize: 10 }}>{expanded[category] === false ? '+' : '-'}</span>
           </div>
-          {expanded[group.category] && group.subGroups.map(sg => (
-            <div key={sg.label}>
-              {group.subGroups.length > 1 && (
-                <div
-                  onClick={() => setSubExpanded(p => ({ ...p, [`${group.category}-${sg.label}`]: !p[`${group.category}-${sg.label}`] }))}
-                  style={{
-                    padding: '4px 12px 2px 28px', cursor: 'pointer',
-                    color: '#94a3b8', fontSize: 11, fontWeight: 500,
-                  }}
-                >
-                  {subExpanded[`${group.category}-${sg.label}`] !== false ? '▼' : '▶'} {sg.label}
-                </div>
-              )}
-              {(subExpanded[`${group.category}-${sg.label}`] !== false || group.subGroups.length === 1) &&
-                sg.items.map(item => (
-                  <div key={item.type}
-                    onClick={() => handleAdd(item.type, item.label)}
-                    style={{
-                      padding: '3px 12px 3px 40px', cursor: 'pointer',
-                      color: '#cbd5e1', fontSize: 11,
-                    }}
-                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = 'rgba(139,92,246,0.1)'}
-                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = 'transparent'}
-                  >
-                    {item.label}
-                  </div>
-                ))
-              }
+          {expanded[category] !== false && items.map(item => (
+            <div
+              key={item.type}
+              onClick={() => handleAdd(item.type, item.label)}
+              style={{
+                padding: '4px 12px 4px 32px',
+                cursor: 'pointer',
+                color: '#cbd5e1',
+                fontSize: 11,
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(139,92,246,0.1)' }}
+              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = 'transparent' }}
+            >
+              {item.label}
             </div>
           ))}
         </div>
@@ -533,8 +500,6 @@ const LeftToolbar: FC = () => {
     </div>
   )
 }
-
-// ── 右侧属性面板 ──────────────────────────────────────────────────
 
 const RightPanel: FC = () => {
   const selectedNodeId = useFlowStore(s => s.selectedNodeId)
@@ -546,10 +511,12 @@ const RightPanel: FC = () => {
   if (!node) {
     return (
       <div style={{
-        width: 280, padding: 16,
+        width: 280,
+        padding: 16,
         background: 'rgba(15,23,42,0.95)',
         borderLeft: '1px solid rgba(255,255,255,0.06)',
-        color: '#64748b', fontSize: 12,
+        color: '#64748b',
+        fontSize: 12,
       }}>
         选择节点查看属性
       </div>
@@ -561,6 +528,7 @@ const RightPanel: FC = () => {
     : node.data._status === NodeStatus.Failed ? '#fca5a5'
     : node.data._status === NodeStatus.Running ? '#93c5fd'
     : '#64748b'
+  const errorReason = node.data._result?.error
   const statusLabel = node.data._status === NodeStatus.Succeeded ? '成功'
     : node.data._status === NodeStatus.Failed ? '失败'
     : node.data._status === NodeStatus.Running ? '运行中'
@@ -568,11 +536,14 @@ const RightPanel: FC = () => {
 
   return (
     <div style={{
-      width: 280, overflowY: 'auto',
+      width: 280,
+      overflowY: 'auto',
       background: 'rgba(15,23,42,0.95)',
       borderLeft: '1px solid rgba(255,255,255,0.06)',
       padding: 16,
-      display: 'flex', flexDirection: 'column', gap: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ color: '#e2e8f0', fontWeight: 600, fontSize: 14, flex: 1 }}>
@@ -585,36 +556,87 @@ const RightPanel: FC = () => {
       <div style={{ fontSize: 11, color: '#64748b' }}>
         类型: {node.data.type}
       </div>
-
       <input
         value={node.data.title}
-        onChange={e => updateNode(node.id, (n: any) => { n.data.title = e.target.value })}
+        onChange={e => updateNode(node.id, draft => { draft.data.title = e.target.value })}
         placeholder="节点标题"
         style={{
-          padding: '4px 8px', borderRadius: 6,
-          background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-          color: '#e2e8f0', fontSize: 12, outline: 'none', width: '100%',
+          padding: '4px 8px',
+          borderRadius: 6,
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.1)',
+          color: '#e2e8f0',
+          fontSize: 12,
+          outline: 'none',
+          width: '100%',
           boxSizing: 'border-box',
         }}
       />
-
       {Panel && <Panel id={node.id} data={node.data} />}
-
-      <button onClick={() => runSingleNode(node.id)} style={{
-        padding: '6px 12px', borderRadius: 6, border: 'none',
-        background: 'rgba(16,185,129,0.15)', color: '#6ee7b7',
-        cursor: 'pointer', fontSize: 12, marginTop: 4,
-      }}>
-        ▶ 运行此节点
+      {node.data._result?.echartOption && (
+        <div style={{
+          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(15,23,42,0.45)',
+          borderRadius: 8,
+          padding: 8,
+        }}>
+          <EChartPreview option={node.data._result.echartOption} height={240} />
+        </div>
+      )}
+      {node.data._result?.widget?.type === 'download_button' && (
+        <div style={{
+          border: '1px solid rgba(16,185,129,0.25)',
+          background: 'rgba(6,78,59,0.18)',
+          borderRadius: 8,
+          padding: 8,
+        }}>
+          <DownloadButton data={node.data._result.output} widget={node.data._result.widget} />
+        </div>
+      )}
+      {errorReason && (
+        <div style={{
+          border: '1px solid rgba(248,113,113,0.3)',
+          background: 'rgba(127,29,29,0.22)',
+          color: '#fecaca',
+          borderRadius: 8,
+          padding: 8,
+          fontSize: 11,
+          lineHeight: 1.5,
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+        }}>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>错误原因</div>
+          {String(errorReason)}
+        </div>
+      )}
+      <button
+        onClick={() => runSingleNode(node.id)}
+        style={{
+          padding: '6px 12px',
+          borderRadius: 6,
+          border: 'none',
+          background: 'rgba(16,185,129,0.15)',
+          color: '#6ee7b7',
+          cursor: 'pointer',
+          fontSize: 12,
+          marginTop: 4,
+        }}
+      >
+        运行此节点
       </button>
-
       {node.data._result && (
         <div>
           <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600, marginBottom: 4 }}>执行结果</div>
           <pre style={{
-            fontSize: 10, color: '#c4b5fd', background: 'rgba(0,0,0,0.2)',
-            padding: 8, borderRadius: 6, maxHeight: 200, overflow: 'auto',
-            whiteSpace: 'pre-wrap', wordBreak: 'break-all',
+            fontSize: 10,
+            color: '#c4b5fd',
+            background: 'rgba(0,0,0,0.2)',
+            padding: 8,
+            borderRadius: 6,
+            maxHeight: 200,
+            overflow: 'auto',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-all',
           }}>
             {typeof node.data._result === 'string' ? node.data._result : JSON.stringify(node.data._result, null, 2)}
           </pre>
@@ -624,47 +646,91 @@ const RightPanel: FC = () => {
   )
 }
 
-// ── 主应用 ──────────────────────────────────────────────────
-
 export default function App() {
   const nodes = useFlowStore(s => s.nodes)
   const edges = useFlowStore(s => s.edges)
   const onNodesChange = useFlowStore(s => s.onNodesChange)
   const onEdgesChange = useFlowStore(s => s.onEdgesChange)
   const onConnect = useFlowStore(s => s.onConnect)
-  const setViewport = useFlowStore(s => s.setViewport)
   const setSelectedNodeId = useFlowStore(s => s.setSelectedNodeId)
+  const setSelectedNodeIdsInStore = useFlowStore(s => s.setSelectedNodeIds)
   const isValidConnection = useFlowStore(s => s.isValidConnection)
   const fetchNodeSchemas = useFlowStore(s => s.fetchNodeSchemas)
+  const groupToSubFlow = useFlowStore(s => s.groupToSubFlow)
   const [showWelcome, setShowWelcome] = useState(true)
+  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([])
 
-  // Fetch schemas on mount
-  useMemo(() => { fetchNodeSchemas() }, [fetchNodeSchemas])
+  useEffect(() => {
+    fetchNodeSchemas()
+  }, [fetchNodeSchemas])
+
+  useEffect(() => {
+    const selectedIds = nodes
+      .filter(node => (node as any).selected || node.data?.selected)
+      .map(node => node.id)
+    setSelectedNodeIds(selectedIds)
+  }, [nodes])
+
+  const onSelectionChange: OnSelectionChangeFunc = useCallback(({ nodes: selectedNodes }) => {
+    const ids = selectedNodes.map(node => node.id)
+    setSelectedNodeIds(ids)
+    setSelectedNodeIdsInStore(ids)
+  }, [setSelectedNodeIdsInStore])
+
+  const handleNodeClick = useCallback((event: React.MouseEvent, node: any) => {
+    if (event.shiftKey || event.ctrlKey || event.metaKey) {
+      const selected = new Set(selectedNodeIds)
+      if (selected.has(node.id))
+        selected.delete(node.id)
+      else
+        selected.add(node.id)
+      const ids = Array.from(selected)
+      setSelectedNodeIds(ids)
+      setSelectedNodeIdsInStore(ids)
+      return
+    }
+
+    setSelectedNodeId(node.id)
+  }, [selectedNodeIds, setSelectedNodeId, setSelectedNodeIdsInStore])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g' && selectedNodeIds.length >= 2) {
+        e.preventDefault()
+        const name = prompt('请输入子图名称（可留空）')
+        if (name !== null)
+          groupToSubFlow(selectedNodeIds, name || undefined)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [groupToSubFlow, selectedNodeIds])
 
   const nodeTypes = useMemo(() => ({ custom: CustomNode }), [])
-
   const edgeTypes = useMemo(() => ({ custom: CustomEdgeComponent }), [])
 
-  if (showWelcome) {
+  if (showWelcome)
     return <WelcomePage onDismiss={() => setShowWelcome(false)} />
-  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#0f172a' }}>
-      <TopToolbar />
+      <TopToolbar selectedNodeIds={selectedNodeIds} />
       <SubFlowBreadcrumbBar />
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         <LeftToolbar />
-        <div style={{ flex: 1 }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <ErrorToast />
           <ReactFlow
             nodes={nodes}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
-            onViewportChange={setViewport}
-            onNodeClick={(_, n) => setSelectedNodeId(n.id)}
+            onNodeClick={handleNodeClick}
             onPaneClick={() => setSelectedNodeId(null)}
+            onSelectionChange={onSelectionChange}
+            multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
+            selectionOnDrag
             isValidConnection={isValidConnection}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
@@ -673,16 +739,72 @@ export default function App() {
             <Background color="#1e293b" gap={20} />
             <Controls style={{ background: 'rgba(15,23,42,0.9)' }} />
             <MiniMap
-              nodeColor={(n) => {
-                const t = n.data?.type || ''
-                for (const [cat, color] of Object.entries(CATEGORY_COLORS)) {
-                  if (t.startsWith(cat === 'io' ? '' : cat) || t === 'sub-flow') return color
-                }
-                return '#64748b'
+              nodeColor={node => {
+                const type = String(node.data?.type || '')
+                if (type === BlockEnum.SubFlow)
+                  return CATEGORY_COLORS.pipeline
+                if (type.startsWith('pandas-'))
+                  return CATEGORY_COLORS.pandas
+                if (type.startsWith('streamlit-'))
+                  return CATEGORY_COLORS.streamlit
+                if (type.startsWith('openai-'))
+                  return CATEGORY_COLORS.openai
+                if (type.startsWith('polars-'))
+                  return CATEGORY_COLORS.polars
+                if (type.startsWith('datasets-'))
+                  return CATEGORY_COLORS.datasets
+                if (type.startsWith('np-'))
+                  return CATEGORY_COLORS.numpy
+                return CATEGORY_COLORS.io
               }}
               style={{ background: 'rgba(15,23,42,0.9)' }}
             />
           </ReactFlow>
+
+          {selectedNodeIds.length >= 2 && (
+            <div style={{
+              position: 'absolute',
+              bottom: 60,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 10,
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              background: 'rgba(30, 27, 75, 0.9)',
+              backdropFilter: 'blur(12px)',
+              padding: '8px 16px',
+              borderRadius: 12,
+              border: '1px solid rgba(139, 92, 246, 0.4)',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+            }}>
+              <span style={{ color: '#c4b5fd', fontSize: 13 }}>
+                已选择 {selectedNodeIds.length} 个节点
+              </span>
+              <button
+                onClick={() => {
+                  const name = prompt('请输入子图名称（可留空）')
+                  if (name !== null) {
+                    groupToSubFlow(selectedNodeIds, name || undefined)
+                    setSelectedNodeIds([])
+                  }
+                }}
+                style={{
+                  padding: '6px 16px',
+                  borderRadius: 8,
+                  border: 'none',
+                  background: 'rgba(139,92,246,0.4)',
+                  color: '#e2e8f0',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                合并为子图
+              </button>
+              <span style={{ color: '#64748b', fontSize: 11 }}>Ctrl+G</span>
+            </div>
+          )}
         </div>
         <RightPanel />
       </div>

@@ -79,3 +79,7 @@ npm run dev
 - [快速开始](./getting-started.md) — 环境要求、安装、启动、验证
 - [Python 集成指南](./python-integration.md) — 如何将 Python 函数接入流程节点
 - [扩展指南](./extension-guide.md) — 如何添加新节点类型
+
+## 新增文档
+
+- [自定义 Node 制作指南](./custom-node-guide.md) - 详细说明如何添加后端执行函数、参数面板、前端展示、示例 workflow 与调试方法。
