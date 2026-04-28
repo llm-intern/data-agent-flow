@@ -15,14 +15,14 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  io: 'IO',
+  io: '输入/输出',
   pandas: 'Pandas',
   numpy: 'NumPy',
   streamlit: 'Streamlit',
   openai: 'OpenAI',
   polars: 'Polars',
   datasets: 'Datasets',
-  pipeline: 'Pipeline',
+  pipeline: '管道',
 }
 
 function GenericInner({ data }: { data: CommonNodeType }) {
@@ -70,7 +70,7 @@ function GenericInner({ data }: { data: CommonNodeType }) {
         <div className="rounded bg-red-50 px-1 py-0.5 text-[0.5rem] text-red-600 truncate">{result.error}</div>
       )}
       {hasTable && (
-        <div className="text-[0.5rem] text-text-tertiary">{result.rowCount} rows</div>
+        <div className="text-[0.5rem] text-text-tertiary">{result.rowCount} 行</div>
       )}
       {hasMetric && (
         <div className="text-[0.6rem] font-semibold text-text-primary">{result.metric.label}: {result.metric.value}</div>
@@ -79,10 +79,10 @@ function GenericInner({ data }: { data: CommonNodeType }) {
         <div className="text-[0.5rem] text-text-secondary line-clamp-3">{result.markdown}</div>
       )}
       {hasStats && (
-        <div className="text-[0.5rem] text-text-tertiary">mean: {typeof result.stats.mean === 'number' ? result.stats.mean.toFixed(2) : '—'}</div>
+        <div className="text-[0.5rem] text-text-tertiary">均值: {typeof result.stats.mean === 'number' ? result.stats.mean.toFixed(2) : '—'}</div>
       )}
       {hasEchart && (
-        <div className="text-[0.5rem] text-text-tertiary">Chart ready</div>
+        <div className="text-[0.5rem] text-text-tertiary">图表就绪</div>
       )}
       {/* Data flow: show output keys */}
       {outputKeys && (

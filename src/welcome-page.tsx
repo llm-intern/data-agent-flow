@@ -44,9 +44,31 @@ export default function WelcomePage({ onDismiss }: { onDismiss: () => void }) {
       .then(r => r.json())
       .then(data => {
         const store = useFlowStore.getState()
-        store.setNodes(data.nodes || [])
-        store.setEdges(data.edges || [])
-        store.setViewport(data.viewport || { x: 0, y: 0, zoom: 1 })
+        if (ex.type === 'workflow') {
+          store.setNodes(data.nodes || [])
+          store.setEdges(data.edges || [])
+          store.setViewport(data.viewport || { x: 0, y: 0, zoom: 1 })
+        } else {
+          // Simple example — show code in a json-viewer node
+          const nodeId = `example-${Date.now()}`
+          store.setNodes([{
+            id: nodeId,
+            type: 'custom',
+            position: { x: 200, y: 200 },
+            data: {
+              type: 'json-viewer',
+              title: data.name || ex.name,
+              desc: '',
+              paramValues: {},
+              _connectedSourceHandleIds: [],
+              _connectedTargetHandleIds: [],
+              _result: { code: data.code },
+              _status: 'succeeded',
+            },
+          }])
+          store.setEdges([])
+          store.setViewport({ x: 0, y: 0, zoom: 1 })
+        }
         store.setCurrentProjectName(null)
         store.markModified()
         onDismiss()

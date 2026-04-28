@@ -108,6 +108,7 @@ def _inject_dummy_data(workflow: dict) -> None:
         "polars-read-csv", "polars-read-json", "polars-read-parquet", "polars-read-excel",
         "polars-scan-csv", "polars-scan-parquet", "polars-scan-ndjson",
         "datasets-from-csv", "datasets-from-json", "datasets-from-parquet",
+        "data-reader",
     }
 
     def _process_nodes(nodes: list) -> None:
@@ -120,6 +121,13 @@ def _inject_dummy_data(workflow: dict) -> None:
                 ndata["sourceType"] = "inline"
                 ndata["inlineJson"] = dummy_json
                 ndata.pop("paramValues", None)
+            # Also inject dummy data for nodes that have filepath params
+            if ntype not in FILE_READ_TYPES:
+                pv = ndata.get("paramValues", {})
+                if isinstance(pv, dict):
+                    for k, v in list(pv.items()):
+                        if isinstance(v, str) and ("filepath" in k.lower() or "path" in k.lower() or "file" in k.lower()):
+                            pv[k] = ""
             # Recurse into sub-flow nodes
             if ntype == "sub-flow":
                 _process_nodes(ndata.get("subNodes", []))

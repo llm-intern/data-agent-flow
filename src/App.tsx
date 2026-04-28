@@ -13,6 +13,9 @@ import useFlowStore from './store'
 import { CUSTOM_EDGE } from './constants'
 import { type Node as FlowNode, type Edge, NodeStatus, type SubFlowBreadcrumb } from './types'
 import WelcomePage from './welcome-page'
+import CustomNode from './nodes'
+import CustomEdgeComponent from './custom-edge'
+import { getPanel } from './panels'
 
 const API_BASE = 'http://localhost:8000/api'
 
@@ -538,7 +541,6 @@ const RightPanel: FC = () => {
   const nodes = useFlowStore(s => s.nodes)
   const updateNode = useFlowStore(s => s.updateNode)
   const runSingleNode = useFlowStore(s => s.runSingleNode)
-  const { getPanel } = require('./panels')
 
   const node = nodes.find(n => n.id === selectedNodeId)
   if (!node) {
@@ -639,15 +641,9 @@ export default function App() {
   // Fetch schemas on mount
   useMemo(() => { fetchNodeSchemas() }, [fetchNodeSchemas])
 
-  const nodeTypes = useMemo(() => {
-    const { default: CustomNode } = require('./nodes')
-    return { custom: CustomNode }
-  }, [])
+  const nodeTypes = useMemo(() => ({ custom: CustomNode }), [])
 
-  const edgeTypes = useMemo(() => {
-    const { CUSTOM_EDGE_COMPONENT } = require('./edges')
-    return { custom: CUSTOM_EDGE_COMPONENT }
-  }, [])
+  const edgeTypes = useMemo(() => ({ custom: CustomEdgeComponent }), [])
 
   if (showWelcome) {
     return <WelcomePage onDismiss={() => setShowWelcome(false)} />
