@@ -1,0 +1,492 @@
+{
+  "name": "Polars Analytics Dashboard",
+  "description": "Full Polars analytics pipeline with sub-flows for data ingestion, transformation, and reporting — demonstrating Polars lazy evaluation and fast processing with Streamlit visualization",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "custom",
+      "position": { "x": 50, "y": 120 },
+      "data": {
+        "title": "Polars Ingest Pipeline",
+        "type": "sub-flow",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false,
+        "subNodes": [
+          {
+            "id": "sn1-1",
+            "type": "custom",
+            "position": { "x": 60, "y": 60 },
+            "data": {
+              "title": "Read Sales CSV",
+              "type": "polars-read-csv",
+              "_status": "idle",
+              "paramValues": { "filepath": "examples/data/sales.csv" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-2",
+            "type": "custom",
+            "position": { "x": 60, "y": 200 },
+            "data": {
+              "title": "Read Products Parquet",
+              "type": "polars-read-parquet",
+              "_status": "idle",
+              "paramValues": { "filepath": "examples/data/products.parquet" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-3",
+            "type": "custom",
+            "position": { "x": 60, "y": 340 },
+            "data": {
+              "title": "Read Regions JSON",
+              "type": "polars-read-json",
+              "_status": "idle",
+              "paramValues": { "filepath": "examples/data/regions.json" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-4",
+            "type": "custom",
+            "position": { "x": 300, "y": 60 },
+            "data": {
+              "title": "Scan Returns CSV",
+              "type": "polars-scan-csv",
+              "_status": "idle",
+              "paramValues": { "filepath": "examples/data/returns.csv" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-5",
+            "type": "custom",
+            "position": { "x": 300, "y": 200 },
+            "data": {
+              "title": "Scan Inventory Parquet",
+              "type": "polars-scan-parquet",
+              "_status": "idle",
+              "paramValues": { "filepath": "examples/data/inventory.parquet" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-6",
+            "type": "custom",
+            "position": { "x": 540, "y": 120 },
+            "data": {
+              "title": "Join Sales + Products",
+              "type": "polars-join",
+              "_status": "idle",
+              "paramValues": { "on": "product_id", "how": "left" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-7",
+            "type": "custom",
+            "position": { "x": 540, "y": 280 },
+            "data": {
+              "title": "Join Returns + Inventory",
+              "type": "polars-join",
+              "_status": "idle",
+              "paramValues": { "on": "product_id", "how": "inner" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-8",
+            "type": "custom",
+            "position": { "x": 780, "y": 200 },
+            "data": {
+              "title": "Final Join",
+              "type": "polars-join",
+              "_status": "idle",
+              "paramValues": { "on": "region_id", "how": "left" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn1-9",
+            "type": "custom",
+            "position": { "x": 1020, "y": 200 },
+            "data": {
+              "title": "Collect Lazy",
+              "type": "polars-collect",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          }
+        ],
+        "subEdges": [
+          { "id": "se1-1", "source": "sn1-1", "target": "sn1-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-read-csv", "targetType": "polars-join" } },
+          { "id": "se1-2", "source": "sn1-2", "target": "sn1-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-read-parquet", "targetType": "polars-join" } },
+          { "id": "se1-3", "source": "sn1-4", "target": "sn1-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-scan-csv", "targetType": "polars-join" } },
+          { "id": "se1-4", "source": "sn1-5", "target": "sn1-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-scan-parquet", "targetType": "polars-join" } },
+          { "id": "se1-5", "source": "sn1-6", "target": "sn1-8", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-join", "targetType": "polars-join" } },
+          { "id": "se1-6", "source": "sn1-7", "target": "sn1-8", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-join", "targetType": "polars-join" } },
+          { "id": "se1-7", "source": "sn1-3", "target": "sn1-8", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-read-json", "targetType": "polars-join" } },
+          { "id": "se1-8", "source": "sn1-8", "target": "sn1-9", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-join", "targetType": "polars-collect" } }
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "custom",
+      "position": { "x": 400, "y": 120 },
+      "data": {
+        "title": "Transform Pipeline",
+        "type": "sub-flow",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false,
+        "subNodes": [
+          {
+            "id": "sn2-1",
+            "type": "custom",
+            "position": { "x": 60, "y": 60 },
+            "data": {
+              "title": "Select Columns",
+              "type": "polars-select-columns",
+              "_status": "idle",
+              "paramValues": { "columns": "region,category,product,revenue,quantity,returns" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn2-2",
+            "type": "custom",
+            "position": { "x": 280, "y": 60 },
+            "data": {
+              "title": "Add Net Revenue",
+              "type": "polars-with-columns",
+              "_status": "idle",
+              "paramValues": { "column": "net_revenue", "expr": "revenue - returns * unit_cost" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn2-3",
+            "type": "custom",
+            "position": { "x": 500, "y": 60 },
+            "data": {
+              "title": "Fill Nulls",
+              "type": "polars-fill-null",
+              "_status": "idle",
+              "paramValues": { "value": 0 },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn2-4",
+            "type": "custom",
+            "position": { "x": 720, "y": 60 },
+            "data": {
+              "title": "Cast Types",
+              "type": "polars-cast",
+              "_status": "idle",
+              "paramValues": { "column": "net_revenue", "dtype": "Float64" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn2-5",
+            "type": "custom",
+            "position": { "x": 720, "y": 200 },
+            "data": {
+              "title": "Sort by Revenue",
+              "type": "polars-sort",
+              "_status": "idle",
+              "paramValues": { "by": "net_revenue", "descending": "True" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn2-6",
+            "type": "custom",
+            "position": { "x": 940, "y": 130 },
+            "data": {
+              "title": "Unique Products",
+              "type": "polars-unique",
+              "_status": "idle",
+              "paramValues": { "subset": "product_id" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          }
+        ],
+        "subEdges": [
+          { "id": "se2-1", "source": "sn2-1", "target": "sn2-2", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-select-columns", "targetType": "polars-with-columns" } },
+          { "id": "se2-2", "source": "sn2-2", "target": "sn2-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-with-columns", "targetType": "polars-fill-null" } },
+          { "id": "se2-3", "source": "sn2-3", "target": "sn2-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-fill-null", "targetType": "polars-cast" } },
+          { "id": "se2-4", "source": "sn2-3", "target": "sn2-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-fill-null", "targetType": "polars-sort" } },
+          { "id": "se2-5", "source": "sn2-4", "target": "sn2-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-cast", "targetType": "polars-unique" } },
+          { "id": "se2-6", "source": "sn2-5", "target": "sn2-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-sort", "targetType": "polars-unique" } }
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "custom",
+      "position": { "x": 750, "y": 50 },
+      "data": {
+        "title": "Analytics Pipeline",
+        "type": "sub-flow",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false,
+        "subNodes": [
+          {
+            "id": "sn3-1",
+            "type": "custom",
+            "position": { "x": 60, "y": 60 },
+            "data": {
+              "title": "Revenue by Region",
+              "type": "polars-group-by-agg",
+              "_status": "idle",
+              "paramValues": { "by": "region", "agg": "sum" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-2",
+            "type": "custom",
+            "position": { "x": 60, "y": 200 },
+            "data": {
+              "title": "Revenue by Category",
+              "type": "polars-group-by-agg",
+              "_status": "idle",
+              "paramValues": { "by": "category", "agg": "sum" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-3",
+            "type": "custom",
+            "position": { "x": 300, "y": 60 },
+            "data": {
+              "title": "Region Pivot",
+              "type": "polars-pivot",
+              "_status": "idle",
+              "paramValues": { "index": "region", "columns": "category", "values": "net_revenue", "aggregate": "sum" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-4",
+            "type": "custom",
+            "position": { "x": 300, "y": 200 },
+            "data": {
+              "title": "Melt for Charts",
+              "type": "polars-melt",
+              "_status": "idle",
+              "paramValues": { "id_vars": "region", "value_vars": "net_revenue,quantity" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-5",
+            "type": "custom",
+            "position": { "x": 540, "y": 60 },
+            "data": {
+              "title": "Top 10 Products",
+              "type": "polars-head",
+              "_status": "idle",
+              "paramValues": { "n": 10 },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-6",
+            "type": "custom",
+            "position": { "x": 540, "y": 200 },
+            "data": {
+              "title": "Describe Stats",
+              "type": "polars-describe",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn3-7",
+            "type": "custom",
+            "position": { "x": 780, "y": 130 },
+            "data": {
+              "title": "Convert to Pandas",
+              "type": "polars-to-pandas",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          }
+        ],
+        "subEdges": [
+          { "id": "se3-1", "source": "sn3-1", "target": "sn3-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-group-by-agg", "targetType": "polars-pivot" } },
+          { "id": "se3-2", "source": "sn3-2", "target": "sn3-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-group-by-agg", "targetType": "polars-melt" } },
+          { "id": "se3-3", "source": "sn3-3", "target": "sn3-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-pivot", "targetType": "polars-head" } },
+          { "id": "se3-4", "source": "sn3-4", "target": "sn3-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-melt", "targetType": "polars-describe" } },
+          { "id": "se3-5", "source": "sn3-5", "target": "sn3-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-head", "targetType": "polars-to-pandas" } },
+          { "id": "se3-6", "source": "sn3-6", "target": "sn3-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "polars-describe", "targetType": "polars-to-pandas" } }
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "custom",
+      "position": { "x": 1100, "y": 50 },
+      "data": {
+        "title": "Dashboard Pipeline",
+        "type": "sub-flow",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false,
+        "subNodes": [
+          {
+            "id": "sn4-1",
+            "type": "custom",
+            "position": { "x": 60, "y": 60 },
+            "data": {
+              "title": "Revenue Bar Chart",
+              "type": "streamlit-bar-chart",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-2",
+            "type": "custom",
+            "position": { "x": 60, "y": 200 },
+            "data": {
+              "title": "Trend Line Chart",
+              "type": "streamlit-line-chart",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-3",
+            "type": "custom",
+            "position": { "x": 280, "y": 60 },
+            "data": {
+              "title": "Area Chart",
+              "type": "streamlit-area-chart",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-4",
+            "type": "custom",
+            "position": { "x": 280, "y": 200 },
+            "data": {
+              "title": "Data Table",
+              "type": "streamlit-dataframe",
+              "_status": "idle",
+              "paramValues": {},
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-5",
+            "type": "custom",
+            "position": { "x": 500, "y": 60 },
+            "data": {
+              "title": "Total Revenue Metric",
+              "type": "streamlit-metric",
+              "_status": "idle",
+              "paramValues": { "label": "Total Revenue" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-6",
+            "type": "custom",
+            "position": { "x": 500, "y": 200 },
+            "data": {
+              "title": "Markdown Report",
+              "type": "streamlit-markdown",
+              "_status": "idle",
+              "paramValues": { "text": "# Sales Analytics Report\n## Summary\nRevenue and product performance analysis." },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          },
+          {
+            "id": "sn4-7",
+            "type": "custom",
+            "position": { "x": 720, "y": 130 },
+            "data": {
+              "title": "Export CSV",
+              "type": "pandas-to-csv",
+              "_status": "idle",
+              "paramValues": { "filepath": "output/polars_analytics.csv" },
+              "_connectedSourceHandleIds": [],
+              "_connectedTargetHandleIds": []
+            }
+          }
+        ],
+        "subEdges": [
+          { "id": "se4-1", "source": "sn4-1", "target": "sn4-3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-bar-chart", "targetType": "streamlit-area-chart" } },
+          { "id": "se4-2", "source": "sn4-2", "target": "sn4-4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-line-chart", "targetType": "streamlit-dataframe" } },
+          { "id": "se4-3", "source": "sn4-3", "target": "sn4-5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-area-chart", "targetType": "streamlit-metric" } },
+          { "id": "se4-4", "source": "sn4-4", "target": "sn4-6", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-dataframe", "targetType": "streamlit-markdown" } },
+          { "id": "se4-5", "source": "sn4-5", "target": "sn4-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-metric", "targetType": "pandas-to-csv" } },
+          { "id": "se4-6", "source": "sn4-6", "target": "sn4-7", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "streamlit-markdown", "targetType": "pandas-to-csv" } }
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "custom",
+      "position": { "x": 1400, "y": 120 },
+      "data": {
+        "title": "View Dashboard",
+        "type": "json-viewer",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    }
+  ],
+  "edges": [
+    { "id": "e1-2", "source": "n1", "target": "n2", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
+    { "id": "e2-3", "source": "n2", "target": "n3", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
+    { "id": "e3-4", "source": "n3", "target": "n4", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "sub-flow" } },
+    { "id": "e4-5", "source": "n4", "target": "n5", "sourceHandle": "source", "targetHandle": "target", "type": "custom", "data": { "sourceType": "sub-flow", "targetType": "json-viewer" } }
+  ],
+  "viewport": { "x": 0, "y": 0, "zoom": 0.7 }
+}

@@ -44,7 +44,7 @@ const DataVizNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ data })
 const DataVizNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <DataVizNodeInner />
+      <DataVizNodeInner id={id} data={data} />
     </BaseNode>
   )
 }

@@ -1,5 +1,4 @@
 import type { EdgeProps } from 'reactflow'
-import { cn } from '@/lib/cn'
 import { memo, useMemo } from 'react'
 import {
   BaseEdge,
@@ -26,13 +25,17 @@ const CustomEdge = ({
     curvature: 0.16,
   })
 
-  const stroke = useMemo(() => {
+  const isInvalid = data?._isInvalid
+
+  const { stroke, strokeDasharray } = useMemo(() => {
+    if (isInvalid)
+      return { stroke: '#F04438', strokeDasharray: '6 3' }
     if (selected)
-      return '#2970FF'
+      return { stroke: '#2970FF', strokeDasharray: undefined }
     if (data?._connectedNodeIsHovering)
-      return '#2970FF'
-    return '#D0D5DD'
-  }, [data?._connectedNodeIsHovering, selected])
+      return { stroke: '#2970FF', strokeDasharray: undefined }
+    return { stroke: '#D0D5DD', strokeDasharray: undefined }
+  }, [data?._connectedNodeIsHovering, selected, isInvalid])
 
   return (
     <BaseEdge
@@ -41,6 +44,7 @@ const CustomEdge = ({
       style={{
         stroke,
         strokeWidth: 2,
+        strokeDasharray,
         opacity: data?._dimmed ? 0.3 : 1,
       }}
     />

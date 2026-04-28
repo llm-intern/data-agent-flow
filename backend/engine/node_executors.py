@@ -1,7 +1,7 @@
 """Node execution engine: each node type maps to a Python function.
 
 To add a new node type:
-1. Add a function decorated with @register_node in this file
+1. Add a function decorated with @register_node in this file (or a new module)
 2. The function receives (params: dict, inputs: list[dict]) and returns dict
 3. The frontend will call POST /api/execute with the node's config
 
@@ -20,14 +20,38 @@ from typing import Any
 
 import pandas as pd
 
+from .schemas import (
+    PortSchema,
+    ParamSchema,
+    NodeIOSchema,
+    register_schema,
+)
+
 # ── Registry ──────────────────────────────────────────────────────────
 
 _NODE_REGISTRY: dict[str, callable] = {}
 
-def register_node(node_type: str):
-    """Decorator to register a node executor."""
+def register_node(
+    node_type: str,
+    category: str = "io",
+    sub_category: str = "",
+    label: str = "",
+    inputs: list[PortSchema] | None = None,
+    outputs: list[PortSchema] | None = None,
+    params: list[ParamSchema] | None = None,
+):
+    """Decorator to register a node executor with its I/O schema."""
     def decorator(fn):
         _NODE_REGISTRY[node_type] = fn
+        register_schema(NodeIOSchema(
+            node_type=node_type,
+            category=category,
+            sub_category=sub_category,
+            label=label or (fn.__doc__.strip().split('\n')[0] if fn.__doc__ else node_type),
+            inputs=inputs or [],
+            outputs=outputs or [],
+            params=params or [],
+        ))
         return fn
     return decorator
 
@@ -66,7 +90,17 @@ def _df_from_input(inp: dict | None) -> pd.DataFrame:
 
 # ── Node Implementations ──────────────────────────────────────────────
 
-@register_node("data-reader")
+@register_node("data-reader",
+    category="io",
+    label="Data Reader",
+    inputs=[],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Loaded data")],
+    params=[
+        ParamSchema(name="sourceType", type="select", options=["inline", "csv", "json", "excel"], description="Source type"),
+        ParamSchema(name="path", type="text", description="File path"),
+        ParamSchema(name="inlineJson", type="textarea", description="Inline JSON data"),
+    ],
+)
 def execute_data_reader(params: dict, inputs: list[dict]) -> dict:
     """Read data from JSON/CSV/Excel file or inline JSON text."""
     source_type = params.get("sourceType", "json")
@@ -102,7 +136,12 @@ def execute_data_reader(params: dict, inputs: list[dict]) -> dict:
     }
 
 
-@register_node("json-viewer")
+@register_node("json-viewer",
+    category="io",
+    label="JSON Viewer",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Data to view")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Pass-through data")],
+)
 def execute_json_viewer(params: dict, inputs: list[dict]) -> dict:
     """View data as a JSON tree / table."""
     inp = _first_input(inputs)
@@ -116,7 +155,18 @@ def execute_json_viewer(params: dict, inputs: list[dict]) -> dict:
     }
 
 
-@register_node("data-viz")
+@register_node("data-viz",
+    category="io",
+    label="Chart",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Data to visualize")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Pass-through data")],
+    params=[
+        ParamSchema(name="chartType", type="select", options=["Bar", "Line", "Pie", "Scatter"], description="Chart type"),
+        ParamSchema(name="xField", type="text", description="X axis field"),
+        ParamSchema(name="yField", type="text", description="Y axis field"),
+        ParamSchema(name="colorField", type="text", description="Color/group field"),
+    ],
+)
 def execute_data_viz(params: dict, inputs: list[dict]) -> dict:
     """Visualize data with ECharts-compatible chart config."""
     inp = _first_input(inputs)
@@ -177,7 +227,12 @@ def execute_data_viz(params: dict, inputs: list[dict]) -> dict:
     }
 
 
-@register_node("schema-extractor")
+@register_node("schema-extractor",
+    category="io",
+    label="Schema",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Data to extract schema from")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Pass-through data")],
+)
 def execute_schema_extractor(params: dict, inputs: list[dict]) -> dict:
     """Extract schema (column names, types, sample values) from data."""
     inp = _first_input(inputs)
@@ -203,7 +258,15 @@ def execute_schema_extractor(params: dict, inputs: list[dict]) -> dict:
     }
 
 
-@register_node("data-transform")
+@register_node("data-transform",
+    category="io",
+    label="Transform",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Data to transform")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Transformed data")],
+    params=[
+        ParamSchema(name="operations", type="textarea", description="List of operations"),
+    ],
+)
 def execute_data_transform(params: dict, inputs: list[dict]) -> dict:
     """Transform data: drop/rename columns, filter rows, modify values."""
     inp = _first_input(inputs)
@@ -226,7 +289,6 @@ def execute_data_transform(params: dict, inputs: list[dict]) -> dict:
                 if operator == "contains":
                     df = df[df[field].astype(str).str.contains(str(value))]
                 else:
-                    # Try numeric comparison first, fall back to string
                     try:
                         numeric_val = float(value)
                         col_vals = pd.to_numeric(df[field], errors="coerce")
@@ -290,12 +352,18 @@ def execute_data_transform(params: dict, inputs: list[dict]) -> dict:
     }
 
 
-@register_node("sub-flow")
+@register_node("sub-flow",
+    category="io",
+    label="Sub-flow",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Input data")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Output data")],
+)
 def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
     """Execute a sub-pipeline defined by nested nodes and edges.
 
     The params contain 'subNodes' and 'subEdges' which define the inner graph.
-    We topologically sort and execute them sequentially.
+    We topologically sort and execute them sequentially, with support for
+    nested sub-flows (recursive execution).
     """
     sub_nodes = params.get("subNodes", [])
     sub_edges = params.get("subEdges", [])
@@ -303,6 +371,26 @@ def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
     if not sub_nodes:
         inp = _first_input(inputs)
         return inp if inp else {"output": []}
+
+    # Normalize sub-nodes: handle both {id, data: {type, ...}} and {id, type, position, data} formats
+    normalized_nodes = []
+    for n in sub_nodes:
+        node_data = n.get("data", {})
+        # If the node has a proper structure with type in data, use it
+        if node_data.get("type"):
+            normalized_nodes.append(n)
+        else:
+            # Legacy format: type might be at top level
+            normalized_nodes.append({
+                "id": n.get("id", f"sub-{id(n)}"),
+                "data": {
+                    "type": n.get("type", ""),
+                    "title": node_data.get("title", n.get("type", "")),
+                    **node_data,
+                },
+            })
+
+    sub_nodes = normalized_nodes
 
     # Build adjacency
     node_map = {n["id"]: n for n in sub_nodes}
@@ -325,11 +413,17 @@ def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
             if in_degree[child] == 0:
                 queue.append(child)
 
-    # Execute in order
+    # Execute in order with hierarchical support
     results: dict[str, dict] = {}
     # Feed external inputs to entry nodes (nodes with no incoming sub-edges)
-    entry_nodes = [n["id"] for n in sub_nodes if in_degree.get(n["id"], 0) == 0]
-    for nid in entry_nodes:
+    entry_node_ids = set()
+    for n in sub_nodes:
+        nid = n["id"]
+        has_incoming = any(e.get("target") == nid for e in sub_edges)
+        if not has_incoming:
+            entry_node_ids.add(nid)
+
+    for nid in entry_node_ids:
         if inputs:
             results[nid] = inputs[0] if len(inputs) == 1 else {"output": [i.get("output", {}) for i in inputs]}
 
@@ -342,6 +436,10 @@ def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
         for edge in sub_edges:
             if edge.get("target") == nid and edge.get("source") in results:
                 upstream.append(results[edge["source"]])
+
+        # Recursive sub-flow support: if this inner node is also a sub-flow,
+        # it will be handled by its own executor which recursively processes
+        # its own subNodes/subEdges
         executor = get_executor(node_type)
         if executor:
             try:
@@ -351,12 +449,40 @@ def execute_sub_flow(params: dict, inputs: list[dict]) -> dict:
         else:
             results[nid] = upstream[0] if upstream else {"output": []}
 
-    # Return the output of the last node in topological order
-    last_id = order[-1] if order else None
-    return results.get(last_id, {"output": []})
+    # Find exit nodes (nodes with no outgoing edges) and return their output
+    exit_nodes = []
+    for n in sub_nodes:
+        nid = n["id"]
+        has_outgoing = any(e.get("source") == nid for e in sub_edges)
+        if not has_outgoing:
+            exit_nodes.append(nid)
+
+    # Return the output of the last exit node, or last node in topological order
+    if exit_nodes:
+        last_id = exit_nodes[-1]
+    else:
+        last_id = order[-1] if order else None
+
+    result = results.get(last_id, {"output": []})
+
+    # Add execution summary
+    result["_subFlowSummary"] = {
+        "nodeCount": len(sub_nodes),
+        "edgeCount": len(sub_edges),
+        "executedNodes": len(results),
+        "entryNodes": list(entry_node_ids),
+        "exitNodes": exit_nodes,
+    }
+
+    return result
 
 
-@register_node("compile-export")
+@register_node("compile-export",
+    category="io",
+    label="Compile",
+    inputs=[],
+    outputs=[PortSchema(name="script", data_type="text", description="Generated Python script")],
+)
 def execute_compile_export(params: dict, inputs: list[dict]) -> dict:
     """Compile the entire flow into a standalone Python script.
 
@@ -447,7 +573,6 @@ def execute_compile_export(params: dict, inputs: list[dict]) -> dict:
                     field = op.get("field", "")
                     operator = op.get("operator", "==")
                     value = op.get("value", "")
-                    # Try numeric comparison
                     try:
                         float(value)
                         lines.append(f'{var_name} = {var_name}[{var_name}["{field}"].astype(float) {operator} {value}]')

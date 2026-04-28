@@ -1,8 +1,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from routers import execute, schema, compile, examples, projects
+from routers import execute, schema, compile, examples, projects, pipeline_nodes
 from pathlib import Path
+
+# Import new node modules so they register on startup
+import engine.nodes_pandas
+import engine.nodes_numpy
+import engine.nodes_streamlit
+import engine.nodes_openai
+import engine.nodes_polars
+import engine.nodes_datasets
 
 app = FastAPI(title="Data Agent Flow Backend")
 
@@ -19,6 +27,7 @@ app.include_router(schema.router, prefix="/api", tags=["schema"])
 app.include_router(compile.router, prefix="/api", tags=["compile"])
 app.include_router(examples.router, prefix="/api", tags=["examples"])
 app.include_router(projects.router, prefix="/api", tags=["projects"])
+app.include_router(pipeline_nodes.router, prefix="/api", tags=["pipeline-nodes"])
 
 # Serve example data files as static
 examples_dir = Path(__file__).parent / "examples" / "data"

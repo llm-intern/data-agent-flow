@@ -1,0 +1,1061 @@
+{
+  "name": "HR Analytics Dashboard",
+  "description": "Comprehensive HR analytics: employee demographics, salary analysis, department metrics, and retention insights",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 50
+      },
+      "data": {
+        "title": "Load Employee CSV",
+        "type": "pandas-read-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/employees.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n2",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "title": "Load Employee JSON",
+        "type": "pandas-read-json",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/employees.json"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n3",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 120
+      },
+      "data": {
+        "title": "Merge Data Sources",
+        "type": "pandas-concat",
+        "_status": "idle",
+        "paramValues": {
+          "axis": "0"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n4",
+      "type": "custom",
+      "position": {
+        "x": 500,
+        "y": 120
+      },
+      "data": {
+        "title": "Remove Duplicates",
+        "type": "pandas-drop-duplicates",
+        "_status": "idle",
+        "paramValues": {
+          "subset": "name"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n5",
+      "type": "custom",
+      "position": {
+        "x": 700,
+        "y": 120
+      },
+      "data": {
+        "title": "Fill Missing Values",
+        "type": "pandas-fillna",
+        "_status": "idle",
+        "paramValues": {
+          "value": 0
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n6",
+      "type": "custom",
+      "position": {
+        "x": 900,
+        "y": 120
+      },
+      "data": {
+        "title": "Cast Types",
+        "type": "pandas-astype",
+        "_status": "idle",
+        "paramValues": {
+          "column": "salary",
+          "dtype": "float64"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n7",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 50
+      },
+      "data": {
+        "title": "Select Core Fields",
+        "type": "pandas-select-columns",
+        "_status": "idle",
+        "paramValues": {
+          "columns": "name,age,city,dept,salary,join_year,level,rating"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n8",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 200
+      },
+      "data": {
+        "title": "Select Salary Fields",
+        "type": "pandas-select-columns",
+        "_status": "idle",
+        "paramValues": {
+          "columns": "name,dept,salary,level"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n9",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 50
+      },
+      "data": {
+        "title": "Dept Statistics",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "dept",
+          "agg": "mean"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n10",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 200
+      },
+      "data": {
+        "title": "Salary by Dept",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "dept",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n11",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 50
+      },
+      "data": {
+        "title": "Sort by Avg Salary",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "salary",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n12",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 200
+      },
+      "data": {
+        "title": "Sort by Total Salary",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "salary",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n13",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 350
+      },
+      "data": {
+        "title": "Filter Senior+",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "level",
+          "operator": "in",
+          "value": "Senior,Lead"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n14",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 500
+      },
+      "data": {
+        "title": "Filter Junior",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "level",
+          "operator": "eq",
+          "value": "Junior"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n15",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 350
+      },
+      "data": {
+        "title": "Senior by City",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "city",
+          "agg": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n16",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 500
+      },
+      "data": {
+        "title": "Junior by City",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "city",
+          "agg": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n17",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 650
+      },
+      "data": {
+        "title": "Statistical Summary",
+        "type": "pandas-describe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n18",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 780
+      },
+      "data": {
+        "title": "Level Distribution",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "level"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n19",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 900
+      },
+      "data": {
+        "title": "City Distribution",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "city"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n20",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 650
+      },
+      "data": {
+        "title": "Dept x Level Pivot",
+        "type": "pandas-pivot-table",
+        "_status": "idle",
+        "paramValues": {
+          "index": "dept",
+          "columns": "level",
+          "values": "salary",
+          "aggfunc": "mean"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n21",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 1020
+      },
+      "data": {
+        "title": "High Performers",
+        "type": "pandas-query",
+        "_status": "idle",
+        "paramValues": {
+          "expr": "rating >= 4.5"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n22",
+      "type": "custom",
+      "position": {
+        "x": 900,
+        "y": 350
+      },
+      "data": {
+        "title": "Add Tenure Column",
+        "type": "pandas-assign",
+        "_status": "idle",
+        "paramValues": {
+          "column": "tenure",
+          "value": "2024 - join_year"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n23",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 1020
+      },
+      "data": {
+        "title": "Tenure by Level",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "level",
+          "agg": "mean"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n24",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 50
+      },
+      "data": {
+        "title": "Preview Top Depts",
+        "type": "pandas-head",
+        "_status": "idle",
+        "paramValues": {
+          "n": 5
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n25",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 50
+      },
+      "data": {
+        "title": "Dept Stats Table",
+        "type": "streamlit-dataframe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n26",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 200
+      },
+      "data": {
+        "title": "Salary by Dept Chart",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "dept",
+          "y": "salary"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n27",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 350
+      },
+      "data": {
+        "title": "Senior by City Chart",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "city",
+          "y": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n28",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 500
+      },
+      "data": {
+        "title": "Junior by City Chart",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "city",
+          "y": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n29",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 650
+      },
+      "data": {
+        "title": "Avg Salary Metric",
+        "type": "streamlit-metric",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Average Salary",
+          "value_key": "salary"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n30",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 350
+      },
+      "data": {
+        "title": "Level Distribution Chart",
+        "type": "streamlit-line-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "level",
+          "y": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n31",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 780
+      },
+      "data": {
+        "title": "Salary vs Rating",
+        "type": "streamlit-scatter-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "rating",
+          "y": "salary"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n32",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 500
+      },
+      "data": {
+        "title": "Analysis Summary",
+        "type": "streamlit-markdown",
+        "_status": "idle",
+        "paramValues": {
+          "body": "## HR Analytics Summary\nThis dashboard shows employee demographics, salary distribution, and performance metrics across departments."
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n33",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 900
+      },
+      "data": {
+        "title": "Total Employees",
+        "type": "streamlit-metric",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Total Employees",
+          "value_key": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n34",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 1020
+      },
+      "data": {
+        "title": "Sample High Performers",
+        "type": "pandas-sample",
+        "_status": "idle",
+        "paramValues": {
+          "n": 5
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n35",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 780
+      },
+      "data": {
+        "title": "High Performers Table",
+        "type": "streamlit-dataframe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n36",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 900
+      },
+      "data": {
+        "title": "Tenure Distribution",
+        "type": "streamlit-area-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "level",
+          "y": "tenure"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n37",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 1020
+      },
+      "data": {
+        "title": "Export Results CSV",
+        "type": "pandas-to-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "output/hr_summary.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n38",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 50
+      },
+      "data": {
+        "title": "Display Summary",
+        "type": "streamlit-write",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n39",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 650
+      },
+      "data": {
+        "title": "Melt Pivot Table",
+        "type": "pandas-melt",
+        "_status": "idle",
+        "paramValues": {
+          "id_vars": "dept",
+          "value_vars": "Junior,Mid,Senior,Lead"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n40",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 1150
+      },
+      "data": {
+        "title": "Dept x Level Heatmap",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "dept",
+          "y": "value"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n41",
+      "type": "custom",
+      "position": {
+        "x": 700,
+        "y": 350
+      },
+      "data": {
+        "title": "Rename Columns",
+        "type": "pandas-rename-columns",
+        "_status": "idle",
+        "paramValues": {
+          "mapper": "join_year:hired_year"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n42",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 200
+      },
+      "data": {
+        "title": "Download Report",
+        "type": "streamlit-download-button",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Download HR Report",
+          "filename": "hr_report.csv"
+        },
+        "selected": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e2",
+      "source": "n2",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e3",
+      "source": "n3",
+      "target": "n4",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e4",
+      "source": "n4",
+      "target": "n5",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e5",
+      "source": "n5",
+      "target": "n6",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e6",
+      "source": "n6",
+      "target": "n7",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e7",
+      "source": "n6",
+      "target": "n8",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e8",
+      "source": "n6",
+      "target": "n22",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e9",
+      "source": "n6",
+      "target": "n17",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e10",
+      "source": "n6",
+      "target": "n18",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e11",
+      "source": "n6",
+      "target": "n19",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e12",
+      "source": "n6",
+      "target": "n21",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e13",
+      "source": "n7",
+      "target": "n9",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e14",
+      "source": "n8",
+      "target": "n10",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e15",
+      "source": "n9",
+      "target": "n11",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e16",
+      "source": "n10",
+      "target": "n12",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e17",
+      "source": "n11",
+      "target": "n24",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e18",
+      "source": "n24",
+      "target": "n25",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e19",
+      "source": "n12",
+      "target": "n26",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e20",
+      "source": "n22",
+      "target": "n13",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e21",
+      "source": "n22",
+      "target": "n14",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e22",
+      "source": "n13",
+      "target": "n15",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e23",
+      "source": "n14",
+      "target": "n16",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e24",
+      "source": "n15",
+      "target": "n27",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e25",
+      "source": "n16",
+      "target": "n28",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e26",
+      "source": "n17",
+      "target": "n29",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e27",
+      "source": "n18",
+      "target": "n30",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e28",
+      "source": "n6",
+      "target": "n31",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e29",
+      "source": "n6",
+      "target": "n20",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e30",
+      "source": "n20",
+      "target": "n39",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e31",
+      "source": "n39",
+      "target": "n40",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e32",
+      "source": "n21",
+      "target": "n34",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e33",
+      "source": "n34",
+      "target": "n35",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e34",
+      "source": "n23",
+      "target": "n36",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e35",
+      "source": "n22",
+      "target": "n23",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e36",
+      "source": "n9",
+      "target": "n37",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e37",
+      "source": "n25",
+      "target": "n38",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e38",
+      "source": "n19",
+      "target": "n33",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e39",
+      "source": "n5",
+      "target": "n41",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e40",
+      "source": "n37",
+      "target": "n42",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    }
+  ]
+}

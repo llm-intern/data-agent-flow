@@ -35,7 +35,7 @@ const CompileExportNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ d
 const CompileExportNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <CompileExportNodeInner />
+      <CompileExportNodeInner id={id} data={data} />
     </BaseNode>
   )
 }

@@ -1,12 +1,20 @@
-{"product":"Laptop","category":"Electronics","price":5999,"sales":1200,"rating":4.5,"region":"North"}
-{"product":"Phone","category":"Electronics","price":3999,"sales":3500,"rating":4.7,"region":"East"}
-{"product":"Headphones","category":"Electronics","price":299,"sales":8000,"rating":4.3,"region":"South"}
-{"product":"T-shirt","category":"Clothing","price":99,"sales":15000,"rating":4.1,"region":"North"}
-{"product":"Jeans","category":"Clothing","price":299,"sales":6000,"rating":4.0,"region":"East"}
-{"product":"Jacket","category":"Clothing","price":599,"sales":3000,"rating":4.4,"region":"South"}
-{"product":"Coffee Maker","category":"Home","price":899,"sales":2000,"rating":4.6,"region":"North"}
-{"product":"Blender","category":"Home","price":399,"sales":4500,"rating":4.2,"region":"East"}
-{"product":"Desk Lamp","category":"Home","price":149,"sales":7000,"rating":4.5,"region":"West"}
-{"product":"Book","category":"Education","price":49,"sales":20000,"rating":4.8,"region":"North"}
-{"product":"Tablet","category":"Electronics","price":2499,"sales":2800,"rating":4.4,"region":"West"}
-{"product":"Sneakers","category":"Clothing","price":499,"sales":5000,"rating":4.3,"region":"South"}
+{"month":"Jan","year":2023,"region":"East","product":"Widget","revenue":100,"cost":60,"units":50}
+{"month":"Feb","year":2023,"region":"East","product":"Widget","revenue":150,"cost":80,"units":75}
+{"month":"Mar","year":2023,"region":"East","product":"Widget","revenue":130,"cost":75,"units":65}
+{"month":"Apr","year":2023,"region":"East","product":"Gadget","revenue":170,"cost":90,"units":85}
+{"month":"May","year":2023,"region":"East","product":"Gadget","revenue":200,"cost":110,"units":100}
+{"month":"Jun","year":2023,"region":"East","product":"Gadget","revenue":220,"cost":120,"units":110}
+{"month":"Jul","year":2023,"region":"West","product":"Widget","revenue":180,"cost":95,"units":90}
+{"month":"Aug","year":2023,"region":"West","product":"Widget","revenue":210,"cost":115,"units":105}
+{"month":"Sep","year":2023,"region":"West","product":"Gadget","revenue":250,"cost":130,"units":125}
+{"month":"Oct","year":2023,"region":"West","product":"Gadget","revenue":280,"cost":145,"units":140}
+{"month":"Nov","year":2023,"region":"North","product":"Widget","revenue":160,"cost":85,"units":80}
+{"month":"Dec","year":2023,"region":"North","product":"Widget","revenue":190,"cost":100,"units":95}
+{"month":"Jan","year":2024,"region":"North","product":"Gadget","revenue":230,"cost":125,"units":115}
+{"month":"Feb","year":2024,"region":"North","product":"Gadget","revenue":260,"cost":140,"units":130}
+{"month":"Mar","year":2024,"region":"South","product":"Widget","revenue":140,"cost":70,"units":70}
+{"month":"Apr","year":2024,"region":"South","product":"Widget","revenue":170,"cost":90,"units":85}
+{"month":"May","year":2024,"region":"South","product":"Gadget","revenue":200,"cost":105,"units":100}
+{"month":"Jun","year":2024,"region":"South","product":"Gadget","revenue":240,"cost":130,"units":120}
+{"month":"Jul","year":2024,"region":"East","product":"Widget","revenue":260,"cost":140,"units":130}
+{"month":"Aug","year":2024,"region":"East","product":"Gadget","revenue":300,"cost":160,"units":150}

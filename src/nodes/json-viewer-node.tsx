@@ -36,7 +36,7 @@ const JsonViewerNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ data
 const JsonViewerNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <JsonViewerNodeInner />
+      <JsonViewerNodeInner id={id} data={data} />
     </BaseNode>
   )
 }

@@ -44,7 +44,7 @@ const SchemaExtractorNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({
 const SchemaExtractorNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <SchemaExtractorNodeInner />
+      <SchemaExtractorNodeInner id={id} data={data} />
     </BaseNode>
   )
 }

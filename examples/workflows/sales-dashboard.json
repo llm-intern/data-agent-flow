@@ -1,0 +1,1113 @@
+{
+  "name": "Sales Analytics Dashboard",
+  "description": "Multi-region sales analytics with revenue trends, product comparisons, regional breakdowns, and forecasting",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 50
+      },
+      "data": {
+        "title": "Load Sales CSV",
+        "type": "pandas-read-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/sales.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n2",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "title": "Load Sales JSON",
+        "type": "pandas-read-json",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/sales.json"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n3",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 120
+      },
+      "data": {
+        "title": "Combine Sales Data",
+        "type": "pandas-concat",
+        "_status": "idle",
+        "paramValues": {
+          "axis": "0"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n4",
+      "type": "custom",
+      "position": {
+        "x": 500,
+        "y": 120
+      },
+      "data": {
+        "title": "Remove Duplicates",
+        "type": "pandas-drop-duplicates",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n5",
+      "type": "custom",
+      "position": {
+        "x": 700,
+        "y": 120
+      },
+      "data": {
+        "title": "Fill Missing",
+        "type": "pandas-fillna",
+        "_status": "idle",
+        "paramValues": {
+          "value": 0
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n6",
+      "type": "custom",
+      "position": {
+        "x": 900,
+        "y": 120
+      },
+      "data": {
+        "title": "Cast Revenue Float",
+        "type": "pandas-astype",
+        "_status": "idle",
+        "paramValues": {
+          "column": "revenue",
+          "dtype": "float64"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n7",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 50
+      },
+      "data": {
+        "title": "Calc Profit",
+        "type": "pandas-assign",
+        "_status": "idle",
+        "paramValues": {
+          "column": "profit",
+          "value": "revenue - cost"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n8",
+      "type": "custom",
+      "position": {
+        "x": 1100,
+        "y": 200
+      },
+      "data": {
+        "title": "Calc Margin",
+        "type": "pandas-assign",
+        "_status": "idle",
+        "paramValues": {
+          "column": "margin",
+          "value": "profit / revenue * 100"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n9",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 50
+      },
+      "data": {
+        "title": "Revenue Fields",
+        "type": "pandas-select-columns",
+        "_status": "idle",
+        "paramValues": {
+          "columns": "month,year,region,product,revenue,cost,profit,margin"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n10",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 50
+      },
+      "data": {
+        "title": "Revenue by Region",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "region",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n11",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 200
+      },
+      "data": {
+        "title": "Revenue by Product",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "product",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n12",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 350
+      },
+      "data": {
+        "title": "Monthly Revenue",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "month",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n13",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 500
+      },
+      "data": {
+        "title": "Yearly Revenue",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "year",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n14",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 50
+      },
+      "data": {
+        "title": "Top Regions",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "revenue",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n15",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 200
+      },
+      "data": {
+        "title": "Top Products",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "revenue",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n16",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 650
+      },
+      "data": {
+        "title": "Region x Product Pivot",
+        "type": "pandas-pivot-table",
+        "_status": "idle",
+        "paramValues": {
+          "index": "region",
+          "columns": "product",
+          "values": "revenue",
+          "aggfunc": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n17",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 800
+      },
+      "data": {
+        "title": "Month x Region Pivot",
+        "type": "pandas-pivot-table",
+        "_status": "idle",
+        "paramValues": {
+          "index": "month",
+          "columns": "region",
+          "values": "revenue",
+          "aggfunc": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n18",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 350
+      },
+      "data": {
+        "title": "Filter 2023",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "year",
+          "operator": "eq",
+          "value": "2023"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n19",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 500
+      },
+      "data": {
+        "title": "Filter 2024",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "year",
+          "operator": "eq",
+          "value": "2024"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n20",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 650
+      },
+      "data": {
+        "title": "Filter Widget",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "product",
+          "operator": "eq",
+          "value": "Widget"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n21",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 800
+      },
+      "data": {
+        "title": "Filter Gadget",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "product",
+          "operator": "eq",
+          "value": "Gadget"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n22",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 950
+      },
+      "data": {
+        "title": "Widget Monthly Trend",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "month",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n23",
+      "type": "custom",
+      "position": {
+        "x": 1600,
+        "y": 1080
+      },
+      "data": {
+        "title": "Gadget Monthly Trend",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "month",
+          "agg": "sum"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n24",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 950
+      },
+      "data": {
+        "title": "Sales Statistics",
+        "type": "pandas-describe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n25",
+      "type": "custom",
+      "position": {
+        "x": 1350,
+        "y": 1080
+      },
+      "data": {
+        "title": "Region Counts",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "region"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n26",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 350
+      },
+      "data": {
+        "title": "Merge Year Data",
+        "type": "pandas-merge",
+        "_status": "idle",
+        "paramValues": {
+          "on": "month",
+          "how": "outer"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n27",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 50
+      },
+      "data": {
+        "title": "Revenue by Region",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "region",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n28",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 200
+      },
+      "data": {
+        "title": "Revenue by Product",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "product",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n29",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 350
+      },
+      "data": {
+        "title": "Monthly Trend",
+        "type": "streamlit-line-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "month",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n30",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 500
+      },
+      "data": {
+        "title": "Year Comparison",
+        "type": "streamlit-area-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "month",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n31",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 650
+      },
+      "data": {
+        "title": "Total Revenue",
+        "type": "streamlit-metric",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Total Revenue",
+          "value_key": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n32",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 780
+      },
+      "data": {
+        "title": "Total Profit",
+        "type": "streamlit-metric",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Total Profit",
+          "value_key": "profit"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n33",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 910
+      },
+      "data": {
+        "title": "Pivot Table View",
+        "type": "streamlit-dataframe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n34",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 1040
+      },
+      "data": {
+        "title": "Revenue vs Cost",
+        "type": "streamlit-scatter-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "cost",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n35",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 950
+      },
+      "data": {
+        "title": "Widget Trend Chart",
+        "type": "streamlit-line-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "month",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n36",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 1080
+      },
+      "data": {
+        "title": "Gadget Trend Chart",
+        "type": "streamlit-line-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "month",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n37",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 50
+      },
+      "data": {
+        "title": "Sales Report",
+        "type": "streamlit-markdown",
+        "_status": "idle",
+        "paramValues": {
+          "body": "## Sales Analytics Report\n### Key Findings\n- Revenue trends across regions and products\n- Year-over-year growth comparison\n- Profit margin analysis by category"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n38",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 200
+      },
+      "data": {
+        "title": "Export Summary",
+        "type": "pandas-to-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "output/sales_summary.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n39",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 350
+      },
+      "data": {
+        "title": "Export JSON",
+        "type": "pandas-to-json",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "output/sales_summary.json"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n40",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 500
+      },
+      "data": {
+        "title": "Display Stats",
+        "type": "streamlit-write",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n41",
+      "type": "custom",
+      "position": {
+        "x": 2350,
+        "y": 650
+      },
+      "data": {
+        "title": "Download Report",
+        "type": "streamlit-download-button",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Download Sales Report",
+          "filename": "sales_report.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n42",
+      "type": "custom",
+      "position": {
+        "x": 1850,
+        "y": 650
+      },
+      "data": {
+        "title": "Melt Pivot",
+        "type": "pandas-melt",
+        "_status": "idle",
+        "paramValues": {
+          "id_vars": "region",
+          "value_vars": "Widget,Gadget"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n43",
+      "type": "custom",
+      "position": {
+        "x": 2100,
+        "y": 1170
+      },
+      "data": {
+        "title": "Region Product Stack",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "region",
+          "y": "value"
+        },
+        "selected": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e2",
+      "source": "n2",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e3",
+      "source": "n3",
+      "target": "n4",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e4",
+      "source": "n4",
+      "target": "n5",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e5",
+      "source": "n5",
+      "target": "n6",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e6",
+      "source": "n6",
+      "target": "n7",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e7",
+      "source": "n6",
+      "target": "n8",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e8",
+      "source": "n7",
+      "target": "n9",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e9",
+      "source": "n8",
+      "target": "n9",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e10",
+      "source": "n9",
+      "target": "n10",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e11",
+      "source": "n9",
+      "target": "n11",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e12",
+      "source": "n9",
+      "target": "n12",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e13",
+      "source": "n9",
+      "target": "n13",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e14",
+      "source": "n9",
+      "target": "n16",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e15",
+      "source": "n9",
+      "target": "n17",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e16",
+      "source": "n9",
+      "target": "n24",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e17",
+      "source": "n9",
+      "target": "n25",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e18",
+      "source": "n9",
+      "target": "n18",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e19",
+      "source": "n9",
+      "target": "n19",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e20",
+      "source": "n9",
+      "target": "n20",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e21",
+      "source": "n9",
+      "target": "n21",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e22",
+      "source": "n10",
+      "target": "n14",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e23",
+      "source": "n11",
+      "target": "n15",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e24",
+      "source": "n14",
+      "target": "n27",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e25",
+      "source": "n15",
+      "target": "n28",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e26",
+      "source": "n12",
+      "target": "n29",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e27",
+      "source": "n18",
+      "target": "n26",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e28",
+      "source": "n19",
+      "target": "n26",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e29",
+      "source": "n26",
+      "target": "n30",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e30",
+      "source": "n9",
+      "target": "n31",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e31",
+      "source": "n9",
+      "target": "n32",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e32",
+      "source": "n16",
+      "target": "n33",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e33",
+      "source": "n9",
+      "target": "n34",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e34",
+      "source": "n20",
+      "target": "n22",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e35",
+      "source": "n21",
+      "target": "n23",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e36",
+      "source": "n22",
+      "target": "n35",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e37",
+      "source": "n23",
+      "target": "n36",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e38",
+      "source": "n16",
+      "target": "n42",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e39",
+      "source": "n42",
+      "target": "n43",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e40",
+      "source": "n14",
+      "target": "n38",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e41",
+      "source": "n14",
+      "target": "n39",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e42",
+      "source": "n24",
+      "target": "n40",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e43",
+      "source": "n38",
+      "target": "n41",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    }
+  ]
+}

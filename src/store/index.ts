@@ -8,7 +8,7 @@ import {
   type Viewport,
 } from 'reactflow'
 import { produce } from 'immer'
-import type { Edge, Node, WorkflowDataUpdater } from '../types'
+import type { Edge, Node, WorkflowDataUpdater, NodeIOSchema, PortSchema, SubFlowBreadcrumb } from '../types'
 import { NodeStatus } from '../types'
 import { CUSTOM_EDGE } from '../constants'
 
@@ -27,6 +27,15 @@ type FlowState = {
   // Project state
   currentProjectName: string | null
   isModified: boolean
+
+  // Schema state
+  nodeSchemas: Record<string, NodeIOSchema>
+  schemasLoaded: boolean
+
+  // Sub-flow state
+  subFlowStack: SubFlowBreadcrumb[]
+  /** Saved parent graph state when inside a sub-flow */
+  parentGraph: { nodes: Node[]; edges: Edge[]; viewport: Viewport } | null
 
   // Node operations
   getNodes: () => Node[]
@@ -65,6 +74,23 @@ type FlowState = {
   setNodeStatus: (nodeId: string, status: NodeStatus) => void
   setNodeResult: (nodeId: string, result: any) => void
 
+  // Sub-flow operations
+  enterSubFlow: (nodeId: string) => void
+  exitSubFlow: () => void
+  exitSubFlowToLevel: (level: number) => void
+  addSubFlowNode: (parentId: string, nodeType: string) => void
+  removeSubFlowNode: (parentId: string, subNodeId: string) => void
+  addSubFlowEdge: (parentId: string, source: string, target: string) => void
+  removeSubFlowEdge: (parentId: string, edgeId: string) => void
+  /** Group selected nodes into a new sub-flow node */
+  groupToSubFlow: (nodeIds: string[], title?: string) => void
+  /** Dissolve a sub-flow node — expand its inner nodes back into the parent graph */
+  dissolveSubFlow: (subFlowNodeId: string) => void
+
+  // Schema operations
+  fetchNodeSchemas: () => Promise<void>
+  isConnectionValid: (sourceType: string, sourcePort: string, targetType: string, targetPort: string) => boolean
+
   // Project operations
   newProject: () => void
   saveProject: () => Promise<void>
@@ -72,6 +98,21 @@ type FlowState = {
   loadProject: (name: string) => Promise<void>
   markModified: () => void
   setCurrentProjectName: (name: string | null) => void
+}
+
+const COMPATIBLE_TYPES: Record<string, string[]> = {
+  dataframe: ['dataframe', 'polars_df', 'any'],
+  ndarray: ['ndarray', 'any'],
+  scalar: ['scalar', 'any'],
+  dict: ['dict', 'any'],
+  html: ['html', 'any'],
+  text: ['text', 'any'],
+  polars_df: ['polars_df', 'dataframe', 'any'],
+  dataset: ['dataset', 'any'],
+  image: ['image', 'any'],
+  audio: ['audio', 'any'],
+  embedding: ['embedding', 'any'],
+  any: ['dataframe', 'ndarray', 'scalar', 'dict', 'html', 'text', 'polars_df', 'dataset', 'image', 'audio', 'embedding', 'any'],
 }
 
 const useFlowStore = create<FlowState>((set, get) => ({
@@ -83,6 +124,11 @@ const useFlowStore = create<FlowState>((set, get) => ({
   isRunning: false,
   currentProjectName: null,
   isModified: false,
+  nodeSchemas: {},
+  schemasLoaded: false,
+  // Sub-flow state
+  subFlowStack: [],
+  parentGraph: null,
 
   // Node operations
   getNodes: () => get().nodes,
@@ -110,7 +156,6 @@ const useFlowStore = create<FlowState>((set, get) => ({
   },
   onNodesChange: (changes) => {
     set({ nodes: applyNodeChanges(changes, get().nodes) })
-    // Mark modified on significant changes (not just selection)
     const hasPositionChange = changes.some(c => c.type === 'position' && (c as any).position)
     if (hasPositionChange)
       set({ isModified: true })
@@ -141,6 +186,18 @@ const useFlowStore = create<FlowState>((set, get) => ({
     if (!sourceNode || !targetNode)
       return
 
+    // Check schema compatibility
+    const sourceType = sourceNode.data.type
+    const targetType = targetNode.data.type
+    const sourcePort = connection.sourceHandle || 'source'
+    const targetPort = connection.targetHandle || 'target'
+
+    // Map handle IDs to schema port names
+    const schemaSourcePort = sourcePort === 'source' ? 'data' : sourcePort
+    const schemaTargetPort = targetPort === 'target' ? 'data' : targetPort
+
+    const isValid = get().isConnectionValid(sourceType, schemaSourcePort, targetType, schemaTargetPort)
+
     const newEdge: Edge = {
       id: `${connection.source}-${connection.sourceHandle}-${connection.target}-${connection.targetHandle}`,
       source: connection.source!,
@@ -154,6 +211,7 @@ const useFlowStore = create<FlowState>((set, get) => ({
         _hovering: false,
         _connectedNodeIsHovering: false,
         _connectedNodeIsSelected: false,
+        _isInvalid: !isValid,
       },
     }
 
@@ -173,7 +231,21 @@ const useFlowStore = create<FlowState>((set, get) => ({
         && e.sourceHandle === connection.sourceHandle
         && e.targetHandle === connection.targetHandle,
     )
-    return !hasExisting
+    if (hasExisting)
+      return false
+
+    // Schema compatibility check
+    const sourceNode = get().nodes.find(n => n.id === connection.source)
+    const targetNode = get().nodes.find(n => n.id === connection.target)
+    if (!sourceNode || !targetNode)
+      return true
+
+    const sourceType = sourceNode.data.type
+    const targetType = targetNode.data.type
+    const sourcePort = (connection.sourceHandle || 'source') === 'source' ? 'data' : connection.sourceHandle || 'data'
+    const targetPort = (connection.targetHandle || 'target') === 'target' ? 'data' : connection.targetHandle || 'data'
+
+    return get().isConnectionValid(sourceType, sourcePort, targetType, targetPort)
   },
 
   // Selection
@@ -307,6 +379,370 @@ const useFlowStore = create<FlowState>((set, get) => ({
     }))
   },
 
+  // ── Sub-flow operations ─────────────────────────────────────────────
+
+  enterSubFlow: (nodeId) => {
+    const { nodes, edges, viewport, subFlowStack } = get()
+    const node = nodes.find(n => n.id === nodeId)
+    if (!node) return
+    const d = node.data as any
+
+    // Save current graph state as parent
+    const currentParent = get().parentGraph
+    set({
+      parentGraph: {
+        nodes: currentParent ? currentParent.nodes : nodes,
+        edges: currentParent ? currentParent.edges : edges,
+        viewport: currentParent ? currentParent.viewport : viewport,
+      },
+    })
+
+    // Load sub-flow's internal graph
+    const subNodes: any[] = d.subNodes || []
+    const subEdges: any[] = d.subEdges || []
+    set({
+      nodes: subNodes,
+      edges: subEdges,
+      viewport: { x: 0, y: 0, zoom: 1 },
+      selectedNodeId: null,
+      subFlowStack: [...subFlowStack, { nodeId, title: node.data.title }],
+      isModified: true,
+    })
+  },
+
+  exitSubFlow: () => {
+    const { parentGraph, subFlowStack } = get()
+    if (!parentGraph || subFlowStack.length === 0) return
+
+    const currentStack = [...subFlowStack]
+    const leavingCrumb = currentStack.pop()!
+    const parentNode = parentGraph.nodes.find(n => n.id === leavingCrumb.nodeId)
+
+    // Save current (sub-flow) graph back into the parent node's data
+    const currentNodes = get().nodes
+    const currentEdges = get().edges
+
+    if (parentNode) {
+      set(produce((draft) => {
+        // We're about to restore parentGraph, so update the parent node within it
+        const parent = draft.parentGraph!.nodes.find(n => n.id === leavingCrumb.nodeId)
+        if (parent) {
+          (parent.data as any).subNodes = currentNodes
+          ;(parent.data as any).subEdges = currentEdges
+        }
+      }))
+    }
+
+    // Restore parent graph
+    const restoredParent = get().parentGraph!
+    set({
+      nodes: restoredParent.nodes,
+      edges: restoredParent.edges,
+      viewport: restoredParent.viewport,
+      selectedNodeId: leavingCrumb.nodeId,
+      subFlowStack: currentStack,
+      parentGraph: currentStack.length > 0 ? null : null,
+      isModified: true,
+    })
+  },
+
+  exitSubFlowToLevel: (level) => {
+    const { subFlowStack } = get()
+    // Pop back to the given level (0 = root)
+    while (subFlowStack.length > level) {
+      get().exitSubFlow()
+    }
+  },
+
+  addSubFlowNode: (parentId, nodeType) => {
+    set(produce((draft) => {
+      const node = draft.nodes.find(n => n.id === parentId)
+      if (!node) return
+      const d = node.data as any
+      if (!d.subNodes) d.subNodes = []
+      if (!d.subEdges) d.subEdges = []
+      const subId = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      d.subNodes.push({
+        id: subId,
+        type: 'custom',
+        position: { x: 60 + d.subNodes.length * 200, y: 120 },
+        data: {
+          type: nodeType,
+          title: `${nodeType.split('-').pop()} step`,
+          desc: '',
+          _connectedSourceHandleIds: [],
+          _connectedTargetHandleIds: [],
+        },
+      })
+      draft.isModified = true
+    }))
+  },
+
+  removeSubFlowNode: (parentId, subNodeId) => {
+    set(produce((draft) => {
+      const node = draft.nodes.find(n => n.id === parentId)
+      if (!node) return
+      const d = node.data as any
+      if (d.subNodes) {
+        d.subNodes = d.subNodes.filter((n: any) => n.id !== subNodeId)
+      }
+      if (d.subEdges) {
+        d.subEdges = d.subEdges.filter((e: any) => e.source !== subNodeId && e.target !== subNodeId)
+      }
+      draft.isModified = true
+    }))
+  },
+
+  addSubFlowEdge: (parentId, source, target) => {
+    set(produce((draft) => {
+      const node = draft.nodes.find(n => n.id === parentId)
+      if (!node) return
+      const d = node.data as any
+      if (!d.subEdges) d.subEdges = []
+      const edgeId = `${source}-source-${target}-target`
+      // Avoid duplicate
+      if (d.subEdges.some((e: any) => e.id === edgeId)) return
+      const srcNode = d.subNodes?.find((n: any) => n.id === source)
+      const tgtNode = d.subNodes?.find((n: any) => n.id === target)
+      d.subEdges.push({
+        id: edgeId,
+        source,
+        target,
+        sourceHandle: 'source',
+        targetHandle: 'target',
+        type: 'custom',
+        data: {
+          sourceType: srcNode?.data?.type || '',
+          targetType: tgtNode?.data?.type || '',
+          _hovering: false,
+          _connectedNodeIsHovering: false,
+          _connectedNodeIsSelected: false,
+        },
+      })
+      draft.isModified = true
+    }))
+  },
+
+  removeSubFlowEdge: (parentId, edgeId) => {
+    set(produce((draft) => {
+      const node = draft.nodes.find(n => n.id === parentId)
+      if (!node) return
+      const d = node.data as any
+      if (d.subEdges) {
+        d.subEdges = d.subEdges.filter((e: any) => e.id !== edgeId)
+      }
+      draft.isModified = true
+    }))
+  },
+
+  groupToSubFlow: (nodeIds, title) => {
+    const { nodes, edges } = get()
+    if (nodeIds.length < 2) return
+
+    const selectedNodes = nodes.filter(n => nodeIds.includes(n.id))
+    if (selectedNodes.length === 0) return
+
+    // Collect edges between selected nodes (become sub-flow internal edges)
+    const internalEdges = edges.filter(
+      e => nodeIds.includes(e.source) && nodeIds.includes(e.target),
+    )
+
+    // Collect edges crossing the boundary (become sub-flow's external connections)
+    const incomingEdges = edges.filter(
+      e => !nodeIds.includes(e.source) && nodeIds.includes(e.target),
+    )
+    const outgoingEdges = edges.filter(
+      e => nodeIds.includes(e.source) && !nodeIds.includes(e.target),
+    )
+
+    // Compute bounding box for positioning
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    for (const n of selectedNodes) {
+      minX = Math.min(minX, n.position.x)
+      minY = Math.min(minY, n.position.y)
+      maxX = Math.max(maxX, n.position.x + 200)
+      maxY = Math.max(maxY, n.position.y + 100)
+    }
+
+    // Normalize inner node positions relative to sub-flow origin
+    const subNodes = selectedNodes.map(n => ({
+      ...n,
+      position: { x: n.position.x - minX + 60, y: n.position.y - minY + 60 },
+    }))
+    const subEdges = internalEdges.map(e => ({ ...e }))
+
+    // Create the sub-flow node
+    const subFlowId = `subflow-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const subFlowNode: Node = {
+      id: subFlowId,
+      type: 'custom',
+      position: { x: minX, y: minY },
+      data: {
+        type: 'sub-flow',
+        title: title || '子图',
+        desc: '',
+        paramValues: {},
+        subNodes,
+        subEdges,
+        _connectedSourceHandleIds: [],
+        _connectedTargetHandleIds: [],
+      },
+    }
+
+    // Build new edges: incoming → sub-flow, sub-flow → outgoing
+    const newEdges: Edge[] = []
+    for (const e of incomingEdges) {
+      newEdges.push({
+        id: `${e.source}-${e.sourceHandle}-${subFlowId}-target`,
+        source: e.source,
+        target: subFlowId,
+        sourceHandle: e.sourceHandle,
+        targetHandle: 'target',
+        type: CUSTOM_EDGE,
+        data: { ...e.data, targetType: 'sub-flow' },
+      })
+    }
+    for (const e of outgoingEdges) {
+      newEdges.push({
+        id: `${subFlowId}-source-${e.target}-${e.targetHandle}`,
+        source: subFlowId,
+        target: e.target,
+        sourceHandle: 'source',
+        targetHandle: e.targetHandle,
+        type: CUSTOM_EDGE,
+        data: { ...e.data, sourceType: 'sub-flow' },
+      })
+    }
+
+    // Remove grouped nodes and their edges, add sub-flow node + new edges
+    const remainingNodes = nodes.filter(n => !nodeIds.includes(n.id))
+    const remainingEdges = edges.filter(
+      e => !nodeIds.includes(e.source) && !nodeIds.includes(e.target),
+    )
+
+    set({
+      nodes: [...remainingNodes, subFlowNode],
+      edges: [...remainingEdges, ...newEdges],
+      selectedNodeId: subFlowId,
+      isModified: true,
+    })
+  },
+
+  dissolveSubFlow: (subFlowNodeId) => {
+    const { nodes, edges } = get()
+    const subFlowNode = nodes.find(n => n.id === subFlowNodeId)
+    if (!subFlowNode || (subFlowNode.data as any).type !== 'sub-flow') return
+
+    const d = subFlowNode.data as any
+    const innerNodes: Node[] = (d.subNodes || []).map((n: any) => ({
+      ...n,
+      position: {
+        x: n.position.x + subFlowNode.position.x - 60,
+        y: n.position.y + subFlowNode.position.y - 60,
+      },
+    }))
+    const innerEdges: Edge[] = (d.subEdges || []).map((e: any) => ({ ...e }))
+
+    // Reconnect: edges pointing to sub-flow → point to inner entry nodes
+    // Edges from sub-flow → point from inner exit nodes
+    const entryNodeIds = new Set(innerNodes.map((n: any) => n.id))
+    // Find entry nodes (inner nodes that have no incoming inner edges)
+    const innerTargetIds = new Set(innerEdges.map((e: any) => e.target))
+    const entryNodes = innerNodes.filter((n: any) => !innerTargetIds.has(n.id))
+    // Find exit nodes (inner nodes that have no outgoing inner edges)
+    const innerSourceIds = new Set(innerEdges.map((e: any) => e.source))
+    const exitNodes = innerNodes.filter((n: any) => !innerSourceIds.has(n.id))
+
+    const newEdges: Edge[] = []
+
+    // Incoming external edges → connect to first entry node
+    const incomingEdges = edges.filter(e => e.target === subFlowNodeId)
+    for (const e of incomingEdges) {
+      const target = entryNodes[0]
+      if (target) {
+        newEdges.push({
+          id: `${e.source}-${e.sourceHandle}-${target.id}-target`,
+          source: e.source,
+          target: target.id,
+          sourceHandle: e.sourceHandle,
+          targetHandle: 'target',
+          type: CUSTOM_EDGE,
+          data: { ...e.data, targetType: (target.data as any).type },
+        })
+      }
+    }
+
+    // Outgoing external edges → connect from first exit node
+    const outgoingEdges = edges.filter(e => e.source === subFlowNodeId)
+    for (const e of outgoingEdges) {
+      const source = exitNodes[0]
+      if (source) {
+        newEdges.push({
+          id: `${source.id}-source-${e.target}-${e.targetHandle}`,
+          source: source.id,
+          target: e.target,
+          sourceHandle: 'source',
+          targetHandle: e.targetHandle,
+          type: CUSTOM_EDGE,
+          data: { ...e.data, sourceType: (source.data as any).type },
+        })
+      }
+    }
+
+    // Remove sub-flow node, add inner nodes + edges + reconnected edges
+    const remainingNodes = nodes.filter(n => n.id !== subFlowNodeId)
+    const remainingEdges = edges.filter(
+      e => e.source !== subFlowNodeId && e.target !== subFlowNodeId,
+    )
+
+    set({
+      nodes: [...remainingNodes, ...innerNodes],
+      edges: [...remainingEdges, ...innerEdges, ...newEdges],
+      selectedNodeId: null,
+      isModified: true,
+    })
+  },
+
+  // ── Schema operations ───────────────────────────────────────────────
+
+  fetchNodeSchemas: async () => {
+    if (get().schemasLoaded)
+      return
+    try {
+      const resp = await fetch(`${API_BASE}/nodes/schema`)
+      const data = await resp.json()
+      const schemas: Record<string, NodeIOSchema> = {}
+      for (const s of data.schemas || []) {
+        schemas[s.node_type] = s
+      }
+      set({ nodeSchemas: schemas, schemasLoaded: true })
+    }
+    catch (err) {
+      console.error('Failed to fetch node schemas:', err)
+    }
+  },
+
+  isConnectionValid: (sourceType: string, sourcePort: string, targetType: string, targetPort: string) => {
+    const { nodeSchemas } = get()
+    const sourceSchema = nodeSchemas[sourceType]
+    const targetSchema = nodeSchemas[targetType]
+
+    if (!sourceSchema || !targetSchema)
+      return true // unknown types are allowed by default
+
+    const sourcePortDef = sourceSchema.outputs.find(p => p.name === sourcePort)
+    const targetPortDef = targetSchema.inputs.find(p => p.name === targetPort)
+
+    if (!sourcePortDef || !targetPortDef)
+      return true // unknown ports are allowed
+
+    const srcDt = sourcePortDef.data_type
+    const tgtDt = targetPortDef.data_type
+    const compatible = COMPATIBLE_TYPES[srcDt]?.includes(tgtDt) ?? true
+
+    return compatible
+  },
+
   // ── Project operations ─────────────────────────────────────────────
 
   newProject: () => {
@@ -317,13 +753,15 @@ const useFlowStore = create<FlowState>((set, get) => ({
       selectedNodeId: null,
       currentProjectName: null,
       isModified: false,
+      subFlowStack: [],
+      parentGraph: null,
     })
   },
 
   saveProject: async () => {
     const { nodes, edges, viewport, currentProjectName } = get()
     if (!currentProjectName)
-      return // caller should use saveProjectAs instead
+      return
     try {
       const resp = await fetch(`${API_BASE}/projects/save`, {
         method: 'POST',

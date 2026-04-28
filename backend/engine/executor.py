@@ -3,6 +3,7 @@
 from __future__ import annotations
 from typing import Any
 from .node_executors import get_executor
+from .schemas import get_schema
 
 
 def execute_workflow(nodes: list[dict], edges: list[dict]) -> dict:
@@ -53,6 +54,31 @@ def execute_workflow(nodes: list[dict], edges: list[dict]) -> dict:
             if edge.get("target") == nid and edge.get("source") in results:
                 upstream.append(results[edge["source"]])
 
+        # I/O validation
+        node_schema = get_schema(node_type)
+        if node_schema and node_schema.inputs:
+            for i, port in enumerate(node_schema.inputs):
+                if i < len(upstream):
+                    upstream_result = upstream[i]
+                    if port.required_fields:
+                        output_data = upstream_result.get("output", upstream_result)
+                        if isinstance(output_data, list) and output_data:
+                            missing = [f for f in port.required_fields if f not in (output_data[0] if output_data else {})]
+                            if missing:
+                                results[nid] = {
+                                    "output": [],
+                                    "error": f"Missing required fields: {missing}",
+                                }
+                                continue
+                        elif isinstance(output_data, dict):
+                            missing = [f for f in port.required_fields if f not in output_data]
+                            if missing:
+                                results[nid] = {
+                                    "output": [],
+                                    "error": f"Missing required fields: {missing}",
+                                }
+                                continue
+
         executor = get_executor(node_type)
         if executor:
             try:
@@ -72,6 +98,23 @@ def execute_single_node(
     inputs: list[dict],
 ) -> dict:
     """Execute a single node with given params and upstream inputs."""
+    # I/O validation
+    node_schema = get_schema(node_type)
+    if node_schema and node_schema.inputs:
+        for i, port in enumerate(node_schema.inputs):
+            if i < len(inputs):
+                upstream_result = inputs[i]
+                if port.required_fields:
+                    output_data = upstream_result.get("output", upstream_result)
+                    if isinstance(output_data, list) and output_data:
+                        missing = [f for f in port.required_fields if f not in (output_data[0] if output_data else {})]
+                        if missing:
+                            return {"output": [], "error": f"Missing required fields: {missing}"}
+                    elif isinstance(output_data, dict):
+                        missing = [f for f in port.required_fields if f not in output_data]
+                        if missing:
+                            return {"output": [], "error": f"Missing required fields: {missing}"}
+
     executor = get_executor(node_type)
     if not executor:
         return {"output": [], "error": f"Unknown node type: {node_type}"}

@@ -1,0 +1,951 @@
+{
+  "name": "Data Quality & Profiling Pipeline",
+  "description": "Comprehensive data quality checks: null detection, duplicate analysis, type validation, outlier detection, and profiling across multiple data sources",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 50
+      },
+      "data": {
+        "title": "Load Employees CSV",
+        "type": "pandas-read-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/employees.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n2",
+      "type": "custom",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "data": {
+        "title": "Load Sales JSON",
+        "type": "pandas-read-json",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "examples/data/sales.json"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n3",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 50
+      },
+      "data": {
+        "title": "Profile Employees",
+        "type": "pandas-describe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n4",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "data": {
+        "title": "Profile Sales",
+        "type": "pandas-describe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n5",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 350
+      },
+      "data": {
+        "title": "Preview Employees",
+        "type": "pandas-head",
+        "_status": "idle",
+        "paramValues": {
+          "n": 5
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n6",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 480
+      },
+      "data": {
+        "title": "Preview Sales",
+        "type": "pandas-head",
+        "_status": "idle",
+        "paramValues": {
+          "n": 5
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n7",
+      "type": "custom",
+      "position": {
+        "x": 300,
+        "y": 610
+      },
+      "data": {
+        "title": "Sample Employees",
+        "type": "pandas-sample",
+        "_status": "idle",
+        "paramValues": {
+          "n": 10
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n8",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 50
+      },
+      "data": {
+        "title": "Dept Value Counts",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "dept"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n9",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 200
+      },
+      "data": {
+        "title": "Region Value Counts",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "region"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n10",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 350
+      },
+      "data": {
+        "title": "Level Value Counts",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "level"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n11",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 480
+      },
+      "data": {
+        "title": "Product Value Counts",
+        "type": "pandas-value-counts",
+        "_status": "idle",
+        "paramValues": {
+          "column": "product"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n12",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 610
+      },
+      "data": {
+        "title": "Check Duplicates",
+        "type": "pandas-drop-duplicates",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n13",
+      "type": "custom",
+      "position": {
+        "x": 550,
+        "y": 740
+      },
+      "data": {
+        "title": "Check Nulls",
+        "type": "pandas-dropna",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n14",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 610
+      },
+      "data": {
+        "title": "Fill Nulls",
+        "type": "pandas-fillna",
+        "_status": "idle",
+        "paramValues": {
+          "value": 0
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n15",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 740
+      },
+      "data": {
+        "title": "Validate Types",
+        "type": "pandas-astype",
+        "_status": "idle",
+        "paramValues": {
+          "column": "salary",
+          "dtype": "float64"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n16",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 50
+      },
+      "data": {
+        "title": "Outlier Salary High",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "salary",
+          "operator": ">",
+          "value": "100000"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n17",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 200
+      },
+      "data": {
+        "title": "Outlier Revenue High",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "revenue",
+          "operator": ">",
+          "value": "500"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n18",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 350
+      },
+      "data": {
+        "title": "Low Rating Check",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "rating",
+          "operator": "<",
+          "value": "3.5"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n19",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 480
+      },
+      "data": {
+        "title": "Low Margin Check",
+        "type": "pandas-filter-rows",
+        "_status": "idle",
+        "paramValues": {
+          "column": "cost",
+          "operator": ">",
+          "value": "150"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n20",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 50
+      },
+      "data": {
+        "title": "Sort by Salary",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "salary",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n21",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 200
+      },
+      "data": {
+        "title": "Sort by Revenue",
+        "type": "pandas-sort-values",
+        "_status": "idle",
+        "paramValues": {
+          "by": "revenue",
+          "ascending": "False"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n22",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 350
+      },
+      "data": {
+        "title": "Salary Stats by Dept",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "dept",
+          "agg": "describe"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n23",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 480
+      },
+      "data": {
+        "title": "Revenue Stats by Region",
+        "type": "pandas-groupby-agg",
+        "_status": "idle",
+        "paramValues": {
+          "by": "region",
+          "agg": "describe"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n24",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 610
+      },
+      "data": {
+        "title": "Dept x Level Quality",
+        "type": "pandas-pivot-table",
+        "_status": "idle",
+        "paramValues": {
+          "index": "dept",
+          "columns": "level",
+          "values": "salary",
+          "aggfunc": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n25",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 50
+      },
+      "data": {
+        "title": "Employee Profile Table",
+        "type": "streamlit-dataframe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n26",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 200
+      },
+      "data": {
+        "title": "Sales Profile Table",
+        "type": "streamlit-dataframe",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n27",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 350
+      },
+      "data": {
+        "title": "Dept Distribution",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "dept",
+          "y": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n28",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 480
+      },
+      "data": {
+        "title": "Region Distribution",
+        "type": "streamlit-bar-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "region",
+          "y": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n29",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 610
+      },
+      "data": {
+        "title": "Null Count",
+        "type": "streamlit-metric",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Null Rows Removed",
+          "value_key": "count"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n30",
+      "type": "custom",
+      "position": {
+        "x": 1300,
+        "y": 740
+      },
+      "data": {
+        "title": "Salary vs Rating",
+        "type": "streamlit-scatter-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "rating",
+          "y": "salary"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n31",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 50
+      },
+      "data": {
+        "title": "Quality Report",
+        "type": "streamlit-markdown",
+        "_status": "idle",
+        "paramValues": {
+          "body": "## Data Quality Report\n### Checks Performed\n- Null value detection and handling\n- Duplicate row identification\n- Data type validation\n- Outlier detection (salary > 100k, revenue > 500)\n- Low rating/quality flagging"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n32",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 200
+      },
+      "data": {
+        "title": "Summary Stats",
+        "type": "streamlit-write",
+        "_status": "idle",
+        "paramValues": {},
+        "selected": false
+      }
+    },
+    {
+      "id": "n33",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 350
+      },
+      "data": {
+        "title": "Export Clean Data",
+        "type": "pandas-to-csv",
+        "_status": "idle",
+        "paramValues": {
+          "filepath": "output/clean_data.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n34",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 480
+      },
+      "data": {
+        "title": "Download Clean Data",
+        "type": "streamlit-download-button",
+        "_status": "idle",
+        "paramValues": {
+          "label": "Download Clean CSV",
+          "filename": "clean_data.csv"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n35",
+      "type": "custom",
+      "position": {
+        "x": 1050,
+        "y": 740
+      },
+      "data": {
+        "title": "Combine Cleaned Data",
+        "type": "pandas-concat",
+        "_status": "idle",
+        "paramValues": {
+          "axis": "0"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n36",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 610
+      },
+      "data": {
+        "title": "Quality Trend",
+        "type": "streamlit-line-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "dept",
+          "y": "salary"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n37",
+      "type": "custom",
+      "position": {
+        "x": 800,
+        "y": 870
+      },
+      "data": {
+        "title": "Standardize Columns",
+        "type": "pandas-rename-columns",
+        "_status": "idle",
+        "paramValues": {
+          "mapper": "dept:department"
+        },
+        "selected": false
+      }
+    },
+    {
+      "id": "n38",
+      "type": "custom",
+      "position": {
+        "x": 1550,
+        "y": 740
+      },
+      "data": {
+        "title": "Coverage Chart",
+        "type": "streamlit-area-chart",
+        "_status": "idle",
+        "paramValues": {
+          "x": "region",
+          "y": "revenue"
+        },
+        "selected": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n3",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e2",
+      "source": "n2",
+      "target": "n4",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e3",
+      "source": "n1",
+      "target": "n5",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e4",
+      "source": "n2",
+      "target": "n6",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e5",
+      "source": "n1",
+      "target": "n7",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e6",
+      "source": "n1",
+      "target": "n8",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e7",
+      "source": "n2",
+      "target": "n9",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e8",
+      "source": "n1",
+      "target": "n10",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e9",
+      "source": "n2",
+      "target": "n11",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e10",
+      "source": "n1",
+      "target": "n12",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e11",
+      "source": "n1",
+      "target": "n13",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e12",
+      "source": "n1",
+      "target": "n16",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e13",
+      "source": "n2",
+      "target": "n17",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e14",
+      "source": "n1",
+      "target": "n18",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e15",
+      "source": "n2",
+      "target": "n19",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e16",
+      "source": "n13",
+      "target": "n14",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e17",
+      "source": "n14",
+      "target": "n15",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e18",
+      "source": "n16",
+      "target": "n20",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e19",
+      "source": "n17",
+      "target": "n21",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e20",
+      "source": "n1",
+      "target": "n22",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e21",
+      "source": "n2",
+      "target": "n23",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e22",
+      "source": "n1",
+      "target": "n24",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e23",
+      "source": "n3",
+      "target": "n25",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e24",
+      "source": "n4",
+      "target": "n26",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e25",
+      "source": "n8",
+      "target": "n27",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e26",
+      "source": "n9",
+      "target": "n28",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e27",
+      "source": "n13",
+      "target": "n29",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e28",
+      "source": "n1",
+      "target": "n30",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e29",
+      "source": "n25",
+      "target": "n31",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e30",
+      "source": "n3",
+      "target": "n32",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e31",
+      "source": "n15",
+      "target": "n33",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e32",
+      "source": "n33",
+      "target": "n34",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e33",
+      "source": "n14",
+      "target": "n35",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e34",
+      "source": "n22",
+      "target": "n36",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e35",
+      "source": "n15",
+      "target": "n37",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    },
+    {
+      "id": "e36",
+      "source": "n23",
+      "target": "n38",
+      "sourceHandle": "source",
+      "targetHandle": "target",
+      "type": "custom"
+    }
+  ]
+}

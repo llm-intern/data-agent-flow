@@ -42,7 +42,7 @@ const DataTransformNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ d
 const DataTransformNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <DataTransformNodeInner />
+      <DataTransformNodeInner id={id} data={data} />
     </BaseNode>
   )
 }

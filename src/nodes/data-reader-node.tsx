@@ -40,7 +40,7 @@ const DataReaderNodeInner: FC<{ id: string, data: NodeProps['data'] }> = ({ data
 const DataReaderNode: FC<NodeProps> = ({ id, data }) => {
   return (
     <BaseNode id={id} data={data}>
-      <DataReaderNodeInner />
+      <DataReaderNodeInner id={id} data={data} />
     </BaseNode>
   )
 }
