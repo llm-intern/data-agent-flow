@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from routers import execute, schema, compile, examples, projects, pipeline_nodes
+from routers import execute, schema, compile, examples, projects, pipeline_nodes, scripts, versions, agent
 from routers.nodes import router as nodes_router
+from routers.graph import router as graph_router
 from pathlib import Path
 
 # Import new node modules so they register on startup
@@ -29,7 +30,11 @@ app.include_router(compile.router, prefix="/api", tags=["compile"])
 app.include_router(examples.router, prefix="/api", tags=["examples"])
 app.include_router(projects.router, prefix="/api", tags=["projects"])
 app.include_router(pipeline_nodes.router, prefix="/api", tags=["pipeline-nodes"])
+app.include_router(scripts.router)
+app.include_router(versions.router)
+app.include_router(agent.router)
 app.include_router(nodes_router)
+app.include_router(graph_router)
 
 # Serve example data files as static
 examples_dir = Path(__file__).parent / "examples" / "data"

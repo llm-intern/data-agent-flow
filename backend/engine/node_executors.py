@@ -660,3 +660,35 @@ def execute_compile_export(params: dict, inputs: list[dict]) -> dict:
 
     script = "\n".join(lines)
     return {"output": script, "script": script, "filename": "data_agent_flow.py"}
+
+
+# ── Custom Python Node ─────────────────────────────────────────────────
+
+@register_node(
+    node_type="custom-python",
+    category="io",
+    sub_category="Transform",
+    label="Custom Python",
+    inputs=[PortSchema(name="data", data_type="dataframe", description="Input DataFrame")],
+    outputs=[PortSchema(name="data", data_type="dataframe", description="Output DataFrame")],
+    params=[
+        ParamSchema(name="code", type="textarea", description="Python code to execute"),
+    ],
+)
+def custom_python_node(params: dict, inputs: list[dict]) -> dict:
+    """Execute custom Python code."""
+    import pandas as pd
+    code = params.get("code", "")
+    if not code:
+        df = inputs[0]["output"] if inputs else pd.DataFrame()
+        return {"output": df}
+
+    # Get input dataframe
+    df = inputs[0]["output"] if inputs else pd.DataFrame()
+    local_vars = {"df": df, "pd": pd}
+    try:
+        exec(code, {"pd": pd, "__builtins__": __builtins__}, local_vars)
+        result = local_vars.get("df", df)
+        return {"output": result}
+    except Exception as e:
+        return {"output": df, "error": str(e)}
